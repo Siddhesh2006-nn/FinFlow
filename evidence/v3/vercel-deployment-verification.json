@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-27",
+  "deployment_provider": "Vercel",
+  "production_url": "https://finflow-ten-jade.vercel.app/",
+  "github_repository": "https://github.com/Siddhesh2006-nn/FinFlow",
+  "branch": "main",
+  "build_status": "successful",
+  "public_page_browser_verification": "FinFlow AI | Financial Operations — Welcome back, verified-account sign in, workspace owner approval, isolated records",
+  "screenshot": "FinFlow-v3-Live-Authentication.jpg",
+  "limitations": "Actual signup, email confirmation, owner approval/revocation and authenticated n8n dashboard connection remain unverified. All records in the test evidence are synthetic."
+}

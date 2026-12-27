@@ -1,0 +1,65 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> finflow-ai@3.0.0 verify
+> npm test && node src/build-preview.js
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> finflow-ai@3.0.0 test
+> node --test tests/*.test.js
+
+✔ end to end HTTP intake approval bank audit (53.360443ms)
+✔ offline sandbox remains runnable without cloud credentials (4.361426ms)
+✔ hosted unauthenticated entry is locked and never loads workspace (2.682991ms)
+✔ pending verified user cannot see dashboard (2.01328ms)
+✔ approved verified user activates only after server approval (1.654479ms)
+✔ revoked session locks on subsequent request, no sandbox fallback (2.042714ms)
+✔ sign out clears local session and locks gate (1.796168ms)
+✔ Vercel build fails closed without public env; emits external scripts with publishable test key (173.577117ms)
+✔ clean (3.652356ms)
+✔ invalid GSTIN (0.372861ms)
+✔ bad date (0.223852ms)
+✔ total mismatch (0.180567ms)
+✔ duplicate (0.239274ms)
+✔ unknown vendor (0.173988ms)
+✔ bank changed (0.151915ms)
+✔ PO missing (0.157554ms)
+✔ quantity mismatch (0.292583ms)
+✔ price mismatch (0.273865ms)
+✔ tax split (0.179576ms)
+✔ missing total (0.146787ms)
+✔ low confidence (1.616703ms)
+✔ missing lines (0.070795ms)
+✔ parse exact template (1.051196ms)
+✔ malformed text fails closed (0.424348ms)
+✔ actual PDF parsing (54.175574ms)
+✔ actual PNG OCR (566.422584ms)
+✔ false PDF signatures blocked (0.838834ms)
+✔ duplicate blocked and audit event recorded (2.830366ms)
+✔ exception cannot be approved (0.61371ms)
+✔ approval note and status guard (0.936218ms)
+✔ bank mismatch stays review, then exact match, duplicate ref blocked (1.746089ms)
+✔ ambiguous bank match fails closed (0.07462ms)
+✔ remote decision integrity mismatch fails closed (0.729452ms)
+✔ seed idempotent (3.152884ms)
+✔ different invoice number cannot approve same fully billed PO (0.801798ms)
+✔ 13 demo invoices, all status buckets and actual integer metrics (9.355407ms)
+✔ pause blocks intake; existing records stay available (0.687437ms)
+✔ second review threshold requires extra step; note audited (0.487402ms)
+✔ correction keeps revision and revalidates (0.338501ms)
+✔ correction cannot create duplicate invoice (0.644534ms)
+✔ bank batch matches one, blocks duplicate and wrong amount (0.571856ms)
+✔ supplier bank mutation blocked and audit retained (0.373503ms)
+✔ PO updates invalidate stale approval; received quantities constrained (0.800104ms)
+✔ approved PO locked from reference changes (0.471027ms)
+✔ invalid settings and bank batches rejected (0.656162ms)
+✔ SQLite persistent workspace survives restart (3.417378ms)
+✔ v2 HTTP APIs and policy control (59.467582ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 821.525893

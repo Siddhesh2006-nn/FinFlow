@@ -1,0 +1,10 @@
+{
+ "date":"2026-12-27",
+ "hosted_migration":"owner-approved access schema applied",
+ "edge_function_version":2,
+ "jwt_verification":true,
+ "verified_sql_checks":{"owner_rls":true,"requests_rls":true,"anon_no_list":true,"client_no_approval":true,"client_no_admin_rpc":true,"edge_can_admin":true,"unknown_denied":true,"unverified_denied":true,"owner_configured":true},
+ "advisor":{"level":"INFO","count":4,"description":"RLS enabled, no policies; intentional service-role-only tables"},
+ "owner_binding":"Owner email configured; waiting for first verified sign-in.",
+ "limitation":"No live authenticated sign-in, approval or revocation through an actual test account has been exercised in this release."
+}
