@@ -1,0 +1,10 @@
+import { mkdirSync,readFileSync,writeFileSync,copyFileSync } from 'node:fs';
+const url=process.env.FINFLOW_SUPABASE_URL||'';
+const key=process.env.FINFLOW_SUPABASE_PUBLISHABLE_KEY||'';
+if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key))throw Error('Set FINFLOW_SUPABASE_URL and enabled FINFLOW_SUPABASE_PUBLISHABLE_KEY (never a secret/service-role key).');
+mkdirSync('dist',{recursive:true});
+writeFileSync('dist/config.js','window.FINFLOW_CLOUD='+JSON.stringify({url,key})+';\n');
+let html=readFileSync('public/index.html','utf8').replace('<body>','<body class="auth-required">').replace('<script src="/auth.js">','<script src="/config.js"></script><script src="/auth.js">');
+writeFileSync('dist/index.html',html);
+for(const p of ['app.js','auth.js','style.css'])copyFileSync('public/'+p,'dist/'+p);
+console.log('Hosted FinFlow access gate built in dist/.');
