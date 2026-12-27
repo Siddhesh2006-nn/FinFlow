@@ -2,7 +2,7 @@
 
 **From invoice intake to verified reconciliation.** A business automation engineering portfolio project using n8n, deterministic financial validation, AI extraction, Supabase and a responsive finance dashboard.
 
-[Live Vercel dashboard](https://finflow-ten-jade.vercel.app/) · [Watch the 24-second proof walkthrough](evidence/v2/FinFlow-v2-Proof-Walkthrough.mp4) · [Explore the n8n workflows](workflows/README.md) · [Run locally](#run-the-demo) · [Deployment & authentication](docs/DEPLOYMENT.md)
+[Live Vercel dashboard](https://finflow-ten-jade.vercel.app/) · [Watch the updated proof walkthrough](evidence/v3/FinFlow-v3-Deployment-Proof.mp4) · [Original dashboard walkthrough](evidence/v2/FinFlow-v2-Proof-Walkthrough.mp4) · [Explore the n8n workflows](workflows/README.md) · [Run locally](#run-the-demo) · [Deployment & authentication](docs/DEPLOYMENT.md)
 
 ![FinFlow AI dashboard with synthetic invoice data](evidence/v2/screenshots/FinFlow-v2-overview.jpg)
 
@@ -26,7 +26,7 @@
 
 ![Audit trail for a synthetic browser walkthrough](evidence/v2/screenshots/FinFlow-v2-audit.jpg)
 
-These are genuine browser captures from the synthetic v2 lifecycle test. The proof video is a screenshot-based walkthrough, not a live video recording.
+These are genuine browser captures from the synthetic v2 lifecycle test. Both proof videos are screenshot-based walkthroughs, not continuous real-time recordings. The v3 video includes the actual production login screen and a genuine n8n editor canvas.
 
 ## Architecture
 
@@ -56,7 +56,11 @@ The local engine and Edge Function share the validation and workspace business l
 | [02 · AI invoice extraction](workflows/02-ai-extraction.n8n.json) | Live synthetic Gemini extraction; human-review policy |
 | [03 · Payables aging and action digest](workflows/03-aging-digest.n8n.json) | Hosted manual QA execution 35747, self-test PASS |
 
-All three workflow exports and their Workflow SDK source are included. The current n8n workflows are drafts. Do not publish unauthenticated endpoints; no real banking or outbound messages were sent. The [evidence directory](evidence/) contains sanitized actual execution receipts, test logs, browser captures and scope notes. [Workflow maps](workflows/README.md) describe the genuine exported nodes; they are not claimed to be n8n canvas screenshots.
+All three workflow exports and their Workflow SDK source are included. The current n8n workflows are drafts. Do not publish unauthenticated endpoints; no real banking or outbound messages were sent. The [evidence directory](evidence/) contains sanitized actual execution receipts, test logs, browser captures and scope notes. [Workflow maps](workflows/README.md) describe the genuine exported nodes; they are not claimed to be n8n canvas screenshots. The following is an **actual editor capture** from the signed-in n8n instance:
+
+![Original n8n invoice validation workflow](evidence/n8n/01-Invoice-Validation-Canvas.jpg)
+
+The second and third editor pages returned HTTP 502; their real exports and execution receipts are included rather than fabricated screenshots. [Canvas capture notes](evidence/n8n/README.md).
 
 ## Run the demo
 
