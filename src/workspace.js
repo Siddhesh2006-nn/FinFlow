@@ -1,0 +1,88 @@
+import {assess,bankMatch,parseText} from './core.js';
+import {base,context,textInvoice} from '../fixtures/data.js';
+export const newWorkspace = () => ({invoices:[],audit:[],master:structuredClone(context),settings:{company:'Northstar Manufacturing',paused:false,reviewThreshold:0,reminderDays:7},bankRuns:[],seq:0,auditSeq:0,revisionSeq:0});
+const clean=v=>String(v??'').trim(), norm=v=>clean(v).toUpperCase().replace(/\s+/g,'');
+const must=(p,msg)=>{if(!p)throw Error(msg)};
+const tim=()=>new Date().toISOString();
+const gst=v=>/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v);
+const strNote=v=>{const n=clean(v);must(n.length>0,'A reason is required');return n.slice(0,500)};
+const locked=r=>['APPROVED','RECONCILED'].includes(r.status);
+export function workspace(s) {
+  const audit=(id,event,actor,note)=>s.audit.unshift({id:++s.auditSeq,invoice_id:id,event,actor,note,at:tim()});
+  const master=(except)=>({...s.master,existingKeys:s.invoices.filter(r=>r.id!==except).map(r=>r.invoice_key)});
+  const row=id=>{const r=s.invoices.find(r=>r.id===id);must(r,'Invoice not found');return r};
+  const fill=(r,result)=>Object.assign(r,{invoice_key:result.invoice.invoiceNumber&&result.invoice.vendorGstin?result.key:'INVALID|'+r.id,invoice_number:result.invoice.invoiceNumber||'UNREADABLE',vendor:result.invoice.vendorName||'Unknown',total:result.invoice.total,status:result.status,details:result});
+  function intake(input,external) {
+    must(!s.settings.paused,'Intake is paused by the operator');
+    const result=assess(input,master());if(external&&JSON.stringify(external)!==JSON.stringify(result))throw Error('Remote decision disagrees with local integrity checks');
+    const old=s.invoices.find(r=>r.invoice_key===result.key);if(old){audit(old.id,'DUPLICATE_BLOCKED','automation','Repeat invoice key');return {id:old.id,...result,status:'DUPLICATE_BLOCKED'}}
+    const r={id:++s.seq,created_at:tim(),bank_ref:null,revisions:[],reviewed:false};fill(r,result);s.invoices.unshift(r);audit(r.id,'INGESTED','automation',result.status+' • '+result.exceptions.join(', '));return {id:r.id,...result};
+  }
+  function decision(id,action,note){
+    const r=row(id),n=strNote(note);must(['approve','reject'].includes(action),'Invalid decision');
+    if(action==='reject'){must(['PENDING_APPROVAL','REVIEW','SECOND_REVIEW'].includes(r.status),'Cannot reject this status');r.status='REJECTED'}
+    else{
+      must(['PENDING_APPROVAL','SECOND_REVIEW'].includes(r.status),'Only clean pending invoices can be approved');
+      // Recheck current master so a stale approval cannot bypass changed reference data.
+      const result=assess(r.raw??toInput(r.details.invoice),master(id));
+      must(result.status==='PENDING_APPROVAL','Reference data changed; revalidate first');
+      must(!s.invoices.some(o=>o.id!==id&&locked(o)&&o.details.invoice.poNumber===r.details.invoice.poNumber),'Purchase order already approved or reconciled; duplicate full billing blocked');
+      if(r.status==='PENDING_APPROVAL'&&s.settings.reviewThreshold>0&&r.total>=s.settings.reviewThreshold*100){r.status='SECOND_REVIEW';r.reviewed=true}
+      else r.status='APPROVED';
+    }
+    audit(id,r.status,'workspace owner',n);return {id,status:r.status}
+  }
+  function revise(id,input,note){
+    const r=row(id),n=strNote(note);must(['REVIEW','PENDING_APPROVAL','SECOND_REVIEW'].includes(r.status),'Only unapproved invoices can be corrected');
+    const res=assess(input,master(id));must(!res.exceptions.includes('DUPLICATE'),'Correction would duplicate an existing invoice');
+    r.revisions.unshift({version:++s.revisionSeq,at:tim(),note:n,previous:r.details});fill(r,res);r.reviewed=false;delete r.raw;audit(id,'REVALIDATED','workspace owner',n+' • '+res.status);return {id,...res}
+  }
+  function reconcile(input){
+    const res=bankMatch(s.invoices,input.reference,input.invoiceNumber,input.amount);if(res.status==='RECONCILED'){const r=row(res.id);r.status=res.status;r.bank_ref=res.reference;audit(r.id,'RECONCILED','automation','Bank reference '+res.reference)}else audit(null,'BANK_REVIEW','automation',res.reason);
+    s.bankRuns.unshift({at:tim(),reference:clean(input.reference),invoiceNumber:clean(input.invoiceNumber),amount:input.amount,...res});return res
+  }
+  function batch(items){must(Array.isArray(items)&&items.length>0&&items.length<=100,'Provide 1–100 bank lines');must(items.every(x=>x&&typeof x==='object'),'Invalid bank line');const results=items.map(reconcile);return {matched:results.filter(r=>r.status==='RECONCILED').length,review:results.filter(r=>r.status==='REVIEW').length,results}}
+  function settings(b){
+    must(typeof b.paused==='boolean','Invalid pause setting');const company=clean(b.company);must(company.length>1&&company.length<=100,'Company name must be 2–100 characters');must(Number.isFinite(b.reviewThreshold)&&b.reviewThreshold>=0&&b.reviewThreshold<=1e9,'Invalid threshold');must(Number.isInteger(b.reminderDays)&&b.reminderDays>=1&&b.reminderDays<=30,'Reminder window must be 1–30 days');
+    s.settings={company,paused:b.paused,reviewThreshold:b.reviewThreshold,reminderDays:b.reminderDays};audit(null,'POLICY_UPDATED','workspace owner','Intake '+(b.paused?'paused':'active')+'; second review ₹'+b.reviewThreshold);return s.settings
+  }
+  function saveVendor(b){
+    const v={gstin:norm(b.gstin),name:clean(b.name),bankLast4:clean(b.bankLast4)};must(gst(v.gstin)&&v.name.length>1&&v.name.length<=100&&/^\d{4}$/.test(v.bankLast4),'Valid GSTIN, name and bank last four required');
+    const existing=s.master.vendors.find(x=>x.gstin===v.gstin);must(!existing||existing.bankLast4===v.bankLast4,'Bank details cannot be changed here; independent verification is required');const note=strNote(b.note);
+    if(existing)Object.assign(existing,v);else s.master.vendors.push(v);audit(null,'SUPPLIER_SAVED','workspace owner',v.gstin+' • '+note);return v
+  }
+  function lines(input,po){must(Array.isArray(input)&&input.length>0&&input.length<=100,'1–100 item lines required');const out=input.map(l=>({sku:norm(l?.sku),quantity:Number(l?.quantity),...(po?{unitPrice:Number(l?.unitPrice),taxRate:Number(l?.taxRate)}:{})}));must(out.every(l=>l.sku&&Number.isInteger(l.quantity)&&l.quantity>0&&l.quantity<=1e5&&(!po||Number.isFinite(l.unitPrice)&&l.unitPrice>=0&&l.unitPrice<=1e9&&[0,5,12,18,28].includes(l.taxRate)))&&new Set(out.map(l=>l.sku)).size===out.length,'Invalid or duplicate item line');return out}
+  const poUnlocked=num=>must(!s.invoices.some(r=>locked(r)&&r.details.invoice.poNumber===num),'Approved or reconciled PO is locked');
+  function savePO(b){const number=norm(b.number),vendorGstin=norm(b.vendorGstin);must(number&&s.master.vendors.some(v=>v.gstin===vendorGstin),'PO number and approved supplier required');poUnlocked(number);const v={number,vendorGstin,lines:lines(b.lines,true)},note=strNote(b.note);const i=s.master.purchaseOrders.findIndex(p=>p.number===number);if(i<0)s.master.purchaseOrders.push(v);else s.master.purchaseOrders[i]=v;audit(null,'PO_SAVED','workspace owner',number+' • '+note);return v}
+  function saveReceipt(b){const poNumber=norm(b.poNumber),p=s.master.purchaseOrders.find(x=>x.number===poNumber);must(p,'PO not found');poUnlocked(poNumber);const v={poNumber,lines:lines(b.lines,false)},note=strNote(b.note);must(v.lines.every(l=>p.lines.some(x=>x.sku===l.sku&&l.quantity<=x.quantity)),'Receipt quantity or SKU exceeds PO');const i=s.master.receipts.findIndex(x=>x.poNumber===poNumber);if(i<0)s.master.receipts.push(v);else s.master.receipts[i]=v;audit(null,'RECEIPT_SAVED','workspace owner',poNumber+' • '+note);return v}
+  function digest(asOf=new Date().toISOString().slice(0,10)){
+    must(/^\d{4}-\d{2}-\d{2}$/.test(asOf)&&!isNaN(Date.parse(asOf))&&new Date(asOf).toISOString().slice(0,10)===asOf,'Invalid as-of date');
+    const due=r=>{const d=r.details.invoice.dueDate;return /^\d{4}-\d{2}-\d{2}$/.test(d)?Math.round((Date.parse(d)-Date.parse(asOf))/864e5):NaN};
+    const total=rs=>rs.reduce((a,r)=>a+(r.total||0),0);
+    const approved=s.invoices.filter(r=>r.status==='APPROVED'), pending=s.invoices.filter(r=>['PENDING_APPROVAL','SECOND_REVIEW'].includes(r.status)), exceptions=s.invoices.filter(r=>r.status==='REVIEW'),paid=s.invoices.filter(r=>r.status==='RECONCILED');
+    const aging=[{label:'Not due',rows:approved.filter(r=>due(r)>=0)},{label:'1–30 days',rows:approved.filter(r=>due(r)<0&&due(r)>=-30)},{label:'31–60 days',rows:approved.filter(r=>due(r)<-30&&due(r)>=-60)},{label:'60+ days',rows:approved.filter(r=>due(r)<-60)}].map(b=>({label:b.label,count:b.rows.length,total:total(b.rows)}));
+    const actions=approved.filter(r=>due(r)<=s.settings.reminderDays).sort((a,b)=>due(a)-due(b)).map(r=>({id:r.id,invoice:r.invoice_number,vendor:r.vendor,total:r.total,due:r.details.invoice.dueDate,days:due(r),action:due(r)<0?'Overdue review':'Upcoming payment review'}));
+    return {asOf,approved:total(approved),pending:total(pending),exceptions:total(exceptions),paid:total(paid),overdue:total(approved.filter(r=>due(r)<0)),aging,actions,counts:{approved:approved.length,pending:pending.length,exceptions:exceptions.length,paid:paid.length}}
+  }
+  function example(){const po=s.master.purchaseOrders.find(p=>!s.invoices.some(r=>r.details.invoice.poNumber===p.number)&&p.vendorGstin===base.vendorGstin&&JSON.stringify(p.lines)===JSON.stringify(base.lines));return {text:textInvoice({...base,poNumber:po?.number||base.poNumber,invoiceNumber:'INV-NEW-'+Date.now().toString().slice(-8)})}}
+  function command(path,b){
+    if(path==='/api/intake'){must(!b.document||b.document.mime==='text/plain','PDF and image OCR require the local Node server');return intake(b.invoice||parseText(b.document?atob(b.document.data):b.text))}
+    let m=path.match(/^\/api\/invoices\/(\d+)\/(decision|revise)$/);if(m)return m[2]==='decision'?decision(+m[1],b.action,b.note):revise(+m[1],b.invoice,b.note);
+    if(path==='/api/reconcile')return reconcile(b);
+    if(path==='/api/bank/batch')return batch(b.items);
+    if(path==='/api/settings')return settings(b);
+    if(path==='/api/master/vendor')return saveVendor(b);
+    if(path==='/api/master/po')return savePO(b);
+    if(path==='/api/master/receipt')return saveReceipt(b);
+    throw Error('Unknown command');
+  }
+  return {intake,decision,revise,reconcile,batch,settings,saveVendor,savePO,saveReceipt,digest,example,command,master,rows:()=>s.invoices,audit:()=>s.audit,read:()=>({...s,master:master(),digest:digest()})}
+}
+export function toInput(inv){return {...inv,...Object.fromEntries(['subtotal','cgst','sgst','igst','total'].map(k=>[k,inv[k]===null?null:inv[k]/100])),lines:inv.lines.map(l=>({...l,unitPrice:l.unitPrice===null?null:l.unitPrice/100}))}}
+export function seedDemo(s){
+ if(s.invoices.length)return;const w=workspace(s),today=new Date();
+ const date=n=>{const d=new Date(today);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+ const suppliers=[{gstin:'27LMNOP1234Q1Z7',name:'Aster Logistics',bankLast4:'7318'},{gstin:'27RSTUV5678W1Z4',name:'Atlas Components',bankLast4:'9265'},{gstin:'27KLMNO4321P1Z6',name:'Vertex Technology',bankLast4:'1942'},{gstin:'27TUVWX8765Y1Z3',name:'Horizon Packaging',bankLast4:'6032'}];s.master.vendors.push(...suppliers);
+ const specs=[['INV-1042',0,25000,-12,'APPROVED'],['INV-1043',1,85000,5,'REVIEW'],['INV-1044',2,124000,12,'PENDING_APPROVAL'],['INV-1045',3,52000,-4,'RECONCILED'],['INV-1046',4,18200,-2,'REVIEW'],['INV-1047',1,64000,-35,'APPROVED'],['INV-1048',2,97000,4,'APPROVED'],['INV-1049',3,36000,20,'PENDING_APPROVAL'],['INV-1050',4,210000,-66,'APPROVED'],['INV-1051',2,42000,-1,'RECONCILED'],['INV-1052',1,17200,9,'REVIEW'],['INV-1053',3,112000,18,'PENDING_APPROVAL'],['INV-1054',0,38000,11,'APPROVED']];
+ specs.forEach(([num,v,sub,due,status],i)=>{const vendor=s.master.vendors[v],po='PO-DEMO-'+String(101+i),lines=[{sku:'ITEM-'+(101+i),quantity:10,unitPrice:sub/10,taxRate:18}];s.master.purchaseOrders.push({number:po,vendorGstin:vendor.gstin,lines});s.master.receipts.push({poNumber:po,lines:[{sku:lines[0].sku,quantity:10}]});const tax=sub*.09;const inv={...base,invoiceNumber:num,vendorName:vendor.name,vendorGstin:vendor.gstin,bankLast4:status==='REVIEW'&&i===1?'0000':vendor.bankLast4,invoiceDate:date(Math.min(-2,due-30)),dueDate:date(due),poNumber:po,lines,subtotal:sub,cgst:tax,sgst:tax,igst:0,total:status==='REVIEW'&&i!==1?sub:sub+2*tax,confidence:1};const r=w.intake(inv);if(['APPROVED','RECONCILED'].includes(status))w.decision(r.id,'approve','Synthetic PO and receipt verified');if(status==='RECONCILED')w.reconcile({reference:'DEMO-UTR-'+i,invoiceNumber:num,amount:inv.total});const row=s.invoices.find(x=>x.id===r.id);row.created_at=date(-Math.max(0,12-i))+'T10:00:00.000Z';});
+}
