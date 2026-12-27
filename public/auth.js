@@ -19,7 +19,7 @@ async function getToken(force=false){if(!session)throw error('Sign in required',
  return refreshJob}
 async function request(path,body){
  const epoch=accessEpoch;
- async function send(token){return transport(config.url+'/functions/v1/finflow'+path,{method:body===undefined?'GET':'POST',headers:{apikey:config.key,Authorization:'Bearer '+token,...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})})}
+ async function send(token){return transport(path==='/api/extract'?path:config.url+'/functions/v1/finflow'+path,{method:body===undefined?'GET':'POST',headers:{apikey:config.key,Authorization:'Bearer '+token,...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})})}
  let response=await send(await getToken());if(response.status===401)response=await send(await getToken(true));
  if(epoch!==accessEpoch)throw error('Access changed',403);
  let data;try{data=await response.json()}catch{data={error:'Unexpected API response'}}
