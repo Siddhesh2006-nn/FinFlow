@@ -12,7 +12,7 @@
 
 | Problem | FinFlow solution |
 | --- | --- |
-| Manual invoice processing | Text/PDF/image intake, template parser/OCR, optional n8n AI extraction |
+| Manual invoice processing | Hosted Node document intake, multipage PDF/image OCR, Office/text extraction and field review |
 | Duplicate or invalid billing | 13 deterministic checks, GSTIN format and arithmetic, supplier/PO/GRN match |
 | Approval delays | Review queue, audit notes, configurable extra confirmation |
 | Lost exceptions | Correction and revision history, mandatory revalidation |
@@ -35,8 +35,12 @@ flowchart LR
     UI[Finance dashboard] --> AUTH[Supabase Auth]
     AUTH --> GATE[Verified email and owner approval]
     GATE --> EDGE[JWT-verified Edge Function]
+    UI --> NODE[Authenticated Node extraction API]
+    NODE --> GATE
+    NODE --> OCR[PDF / image / Office extraction]
+    OCR --> UI
     EDGE --> DB[(RLS-protected workspace and audit log)]
-    LOCAL[Node.js local demo] --> OCR[PDF / image / text extraction]
+    LOCAL[Node.js local demo] --> OCR
     LOCAL --> SQL[(SQLite)]
     OCR --> VALIDATE[Deterministic validation]
     VALIDATE --> REVIEW[Human decision and correction]
@@ -64,7 +68,7 @@ All three workflow exports and their Workflow SDK source are included. The curre
 
 ## Run the demo
 
-Requirements: Node.js 24 recommended (22.13+), Poppler (pdfinfo/pdftotext/pdftoppm) and Tesseract for OCR. Windows users can install utilities in PATH or run WSL.
+Requirements: Node.js 24, npm. The new Node document service uses PDF.js, packaged Tesseract WASM, and local language data; no separate OCR executable or API key is needed. Poppler and native Tesseract are needed only for the legacy OCR regression tests and direct legacy intake API. Windows users can install these tools in PATH or run WSL.
 
 ```sh
 git clone https://github.com/Siddhesh2006-nn/FinFlow.git
@@ -74,7 +78,7 @@ npm test
 npm start
 ```
 
-Open http://127.0.0.1:4173. Select **New invoice → Load sample invoice → Extract & validate**. Review the invoice, approve with a note, select **Reconciliation → Load matching example → Run matching** and inspect Audit trail. The 13 starting records and all invoice documents are fictional.
+Open http://127.0.0.1:4173. Select **New invoice → Upload document (or Load sample invoice) → Extract invoice details → Review extracted fields → Save & validate invoice**. Confirm fields against the original, approve with a note, select **Reconciliation → Load matching example → Run matching** and inspect Audit trail. The 13 starting records and all invoice documents are fictional.
 
 For VS Code, open the cloned folder or `FinFlow.code-workspace`. See the preconfigured launch profile and tasks in `.vscode/`.
 
@@ -82,6 +86,16 @@ For VS Code, open the cloned folder or `FinFlow.code-workspace`. See the preconf
 npm run preview  # standalone synthetic HTML; no credentials
 npm run verify   # tests + preview build
 ```
+
+## Document extraction (hosted and local)
+
+- **PDF:** built-in text extraction plus page-by-page OCR for scanned or mixed PDFs.
+- **Images:** PNG, JPEG, WebP, TIFF (including multiple pages), BMP, GIF (first frame), and AVIF.
+- **Office and text:** DOCX, XLSX, CSV and TXT; extraction operates on document text/cells, not Office macros or external links.
+- Maximum **3 MiB** per file and **12 PDF/TIFF pages or workbook sheets** (bounded compute and platform upload limits). English OCR; password-protected files, unreadable handwriting, damaged files and unsupported formats are rejected or require manual correction.
+- Preview invoice number, supplier, GSTINs, PO, dates, bank last four, taxable value, GST split, total and line items, with missing-field notices and full extracted text. All extracted documents need an operator to confirm values; missing or inconsistent data remains in the exception queue. INR/Indian GST rules still apply.
+- Hosted `POST /api/extract` is a Node.js Vercel Function, checks the same verified, approved Supabase identity, and does not persist the uploaded original. Only confirmed or review-queued structured fields are saved via the existing workspace API. OCR runs in the service, not via an external OCR provider.
+- [Document processing guide](docs/DOCUMENT-EXTRACTION.md) · [Regression report](evidence/v3/document-extraction-tests.log)
 
 ## Hosted access and Vercel
 
@@ -104,6 +118,7 @@ Use **only an enabled publishable key** in frontend configuration. A new project
 
 ```
 FinFlow/
+├── api/                  # Authenticated hosted Node document extraction
 ├── public/               # Dashboard, login, CSS and access controls
 ├── src/                  # Rules, OCR, local API/store, Vercel and preview builds
 ├── supabase/
@@ -123,8 +138,8 @@ FinFlow/
 
 ## Verification and limits
 
-- **47 local tests passing**, including 7 additional hosted access-gate/build tests with simulated Auth responses.
-- Actual local PDF and PNG OCR, API lifecycle, batch matching, corrections, reference locks and restart persistence tested.
+- **57 local tests passing**, including digital PDF, real PNG/JPEG OCR, scanned/multipage PDF, DOCX/XLSX, extraction safeguards and hosted access checks with simulated Auth responses.
+- Actual PDF, scanned PDF and PNG/JPEG OCR, API lifecycle, batch matching, corrections, reference locks and restart persistence tested.
 - Actual browser walkthrough of invoice intake, approval, bank matching and audit trail passed.
 - Dedicated Supabase project migration, Edge Function v2 deployment, owner configuration and database access checks verified. Unknown/unverified users denied; public browser roles cannot access approval tables or RPCs.
 - Vercel deployment and the public sign-in gate were verified. Supabase has email confirmation enabled, anonymous sign-ins disabled, and the exact production URL saved as its Site URL and only redirect. Cloud signup, email verification delivery, live approval/revocation and authenticated n8n-to-dashboard integration still require end-to-end verification. Google OAuth is not configured. No independent maker-checker RBAC, ERP posting, real bank API, partial PO billing, tax registry or calibrated AI confidence. The extra approval threshold is an additional confirmation, not a second independent role.

@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "engines": {
-    "node": ">=22.13"
+    "node": "24.x"
   },
   "scripts": {
     "start": "node src/server.js",
@@ -13,5 +13,14 @@
     "preview": "node src/build-preview.js",
     "build": "node src/build-vercel.js",
     "verify": "npm test && node src/build-preview.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "@tesseract.js-data/eng": "1.0.0",
+    "fast-xml-parser": "5.12.2",
+    "fflate": "0.8.4",
+    "pdfjs-dist": "6.5.438",
+    "sharp": "0.35.6",
+    "tesseract.js": "7.0.0"
   }
 }
