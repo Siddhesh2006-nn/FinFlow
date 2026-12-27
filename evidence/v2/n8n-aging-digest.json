@@ -1,0 +1,42 @@
+{
+  "execution": {
+    "id": "35747",
+    "workflowId": "lkrI6fpT7FBHPvMB",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-12-27T12:41:56.686Z",
+    "stoppedAt": "2026-12-27T12:41:56.853Z",
+    "retryOf": null,
+    "retrySuccessId": null,
+    "waitTill": null
+  },
+  "output": {
+    "asOf": "2026-12-27",
+    "outstandingPaise": 3550000,
+    "overduePaise": 2950000,
+    "buckets": {
+      "current": 600000,
+      "1-30": 2950000,
+      "31-60": 0,
+      "61+": 0
+    },
+    "actions": [
+      {
+        "invoice": "INV-A",
+        "days": -12,
+        "totalPaise": 2950000,
+        "action": "OVERDUE_REVIEW"
+      },
+      {
+        "invoice": "INV-B",
+        "days": 6,
+        "totalPaise": 500000,
+        "action": "UPCOMING_REVIEW"
+      }
+    ],
+    "errors": [],
+    "synthetic": true,
+    "selfTest": "PASS",
+    "delivery": "Review-only; no payment or notification sent"
+  }
+}

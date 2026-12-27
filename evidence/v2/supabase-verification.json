@@ -1,0 +1,22 @@
+{
+  "project": "FinFlow AI",
+  "verification": {
+    "workspace_rls": true,
+    "audit_rls": true,
+    "anon_no_read": true,
+    "authenticated_no_write": true,
+    "authenticated_no_commit": true,
+    "backend_can_commit": true
+  },
+  "tables": [
+    "finflow_workspaces",
+    "finflow_command_log"
+  ],
+  "securityAdvisor": "2 INFO-only RLS enabled without policy notices: intentional backend-only tables.",
+  "edgeFunction": {
+    "name": "finflow",
+    "status": "ACTIVE",
+    "verify_jwt": true
+  },
+  "authenticatedEndToEnd": "Not yet verified; requires a dedicated Supabase Auth account."
+}

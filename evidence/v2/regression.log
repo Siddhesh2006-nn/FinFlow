@@ -1,0 +1,41 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> finflow-ai@1.0.0 test
+> node --test tests/*.test.js
+
+✔ end to end HTTP intake approval bank audit (48.468511ms)
+✔ clean (2.846042ms)
+✔ invalid GSTIN (0.313674ms)
+✔ bad date (0.240286ms)
+✔ total mismatch (0.156562ms)
+✔ duplicate (0.229169ms)
+✔ unknown vendor (0.145526ms)
+✔ bank changed (0.186366ms)
+✔ PO missing (0.176852ms)
+✔ quantity mismatch (0.326513ms)
+✔ price mismatch (0.342657ms)
+✔ tax split (0.151284ms)
+✔ missing total (0.127559ms)
+✔ low confidence (0.07393ms)
+✔ missing lines (0.052998ms)
+✔ parse exact template (1.002704ms)
+✔ malformed text fails closed (0.418449ms)
+✔ actual PDF parsing (43.889816ms)
+✔ actual PNG OCR (649.202532ms)
+✔ false PDF signatures blocked (0.552838ms)
+✔ duplicate blocked and audit event recorded (1.809617ms)
+✔ exception cannot be approved (0.665845ms)
+✔ approval note and status guard (0.835476ms)
+✔ bank mismatch stays review, then exact match, duplicate ref blocked (1.383468ms)
+✔ ambiguous bank match fails closed (0.079457ms)
+✔ remote decision integrity mismatch fails closed (0.417658ms)
+✔ seed idempotent (2.839362ms)
+✔ different invoice number cannot approve same fully billed PO (0.708318ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 870.094131

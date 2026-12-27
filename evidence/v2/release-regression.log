@@ -1,0 +1,60 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> finflow-ai@3.0.0 test
+> node --test tests/*.test.js
+
+✔ end to end HTTP intake approval bank audit (71.055241ms)
+✔ offline sandbox remains runnable without cloud credentials (6.843323ms)
+✔ hosted unauthenticated entry is locked and never loads workspace (5.107124ms)
+✔ pending verified user cannot see dashboard (2.399099ms)
+✔ approved verified user activates only after server approval (2.869034ms)
+✔ revoked session locks on subsequent request, no sandbox fallback (2.661737ms)
+✔ sign out clears local session and locks gate (3.051493ms)
+✔ Vercel build fails closed without public env; emits external scripts with publishable test key (224.228289ms)
+✔ clean (3.742505ms)
+✔ invalid GSTIN (0.408805ms)
+✔ bad date (0.251853ms)
+✔ total mismatch (0.315366ms)
+✔ duplicate (0.277961ms)
+✔ unknown vendor (0.262488ms)
+✔ bank changed (0.279333ms)
+✔ PO missing (0.25679ms)
+✔ quantity mismatch (0.349386ms)
+✔ price mismatch (0.435895ms)
+✔ tax split (0.292413ms)
+✔ missing total (1.736709ms)
+✔ low confidence (0.156982ms)
+✔ missing lines (0.097434ms)
+✔ parse exact template (1.373422ms)
+✔ malformed text fails closed (1.015722ms)
+✔ actual PDF parsing (85.77648ms)
+✔ actual PNG OCR (664.984278ms)
+✔ false PDF signatures blocked (0.642951ms)
+✔ duplicate blocked and audit event recorded (2.843987ms)
+✔ exception cannot be approved (1.09479ms)
+✔ approval note and status guard (1.476975ms)
+✔ bank mismatch stays review, then exact match, duplicate ref blocked (3.080567ms)
+✔ ambiguous bank match fails closed (0.088631ms)
+✔ remote decision integrity mismatch fails closed (0.457347ms)
+✔ seed idempotent (3.640926ms)
+✔ different invoice number cannot approve same fully billed PO (1.354453ms)
+✔ 13 demo invoices, all status buckets and actual integer metrics (16.153437ms)
+✔ pause blocks intake; existing records stay available (1.120498ms)
+✔ second review threshold requires extra step; note audited (0.869726ms)
+✔ correction keeps revision and revalidates (1.049592ms)
+✔ correction cannot create duplicate invoice (0.533089ms)
+✔ bank batch matches one, blocks duplicate and wrong amount (0.692785ms)
+✔ supplier bank mutation blocked and audit retained (0.633287ms)
+✔ PO updates invalidate stale approval; received quantities constrained (1.211412ms)
+✔ approved PO locked from reference changes (1.106356ms)
+✔ invalid settings and bank batches rejected (0.590794ms)
+✔ SQLite persistent workspace survives restart (5.394479ms)
+✔ v2 HTTP APIs and policy control (79.748319ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 968.047429

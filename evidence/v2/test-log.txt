@@ -1,0 +1,53 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> finflow-ai@2.0.0 test
+> node --test tests/*.test.js
+
+✔ end to end HTTP intake approval bank audit (71.1701ms)
+✔ clean (3.029109ms)
+✔ invalid GSTIN (0.340303ms)
+✔ bad date (0.198584ms)
+✔ total mismatch (0.154308ms)
+✔ duplicate (0.164273ms)
+✔ unknown vendor (0.151964ms)
+✔ bank changed (0.147598ms)
+✔ PO missing (0.219535ms)
+✔ quantity mismatch (0.217372ms)
+✔ price mismatch (0.261406ms)
+✔ tax split (0.213536ms)
+✔ missing total (0.120939ms)
+✔ low confidence (0.086408ms)
+✔ missing lines (0.05476ms)
+✔ parse exact template (1.039657ms)
+✔ malformed text fails closed (0.542572ms)
+✔ actual PDF parsing (49.92294ms)
+✔ actual PNG OCR (705.573759ms)
+✔ false PDF signatures blocked (0.634187ms)
+✔ duplicate blocked and audit event recorded (1.997854ms)
+✔ exception cannot be approved (0.802757ms)
+✔ approval note and status guard (1.01451ms)
+✔ bank mismatch stays review, then exact match, duplicate ref blocked (1.416975ms)
+✔ ambiguous bank match fails closed (0.078736ms)
+✔ remote decision integrity mismatch fails closed (0.456986ms)
+✔ seed idempotent (3.159212ms)
+✔ different invoice number cannot approve same fully billed PO (0.783339ms)
+✔ 13 demo invoices, all status buckets and actual integer metrics (9.955801ms)
+✔ pause blocks intake; existing records stay available (0.812031ms)
+✔ second review threshold requires extra step; note audited (0.471917ms)
+✔ correction keeps revision and revalidates (0.492268ms)
+✔ correction cannot create duplicate invoice (0.585546ms)
+✔ bank batch matches one, blocks duplicate and wrong amount (0.692524ms)
+✔ supplier bank mutation blocked and audit retained (0.571225ms)
+✔ PO updates invalidate stale approval; received quantities constrained (0.968832ms)
+✔ approved PO locked from reference changes (0.698192ms)
+✔ invalid settings and bank batches rejected (0.641218ms)
+✔ SQLite persistent workspace survives restart (4.655594ms)
+✔ v2 HTTP APIs and policy control (69.141125ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 950.795844
