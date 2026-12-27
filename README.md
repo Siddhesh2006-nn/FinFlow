@@ -1,3 +1,125 @@
-# FinFlow AI
+# FinFlow AI · Accounts Payable Control Center
 
-Accounts Payable Control Center — invoice validation, exception review, bank reconciliation, n8n automation, and owner-approved access. The verified release is being uploaded.
+**From invoice intake to verified reconciliation.** A business automation engineering portfolio project using n8n, deterministic financial validation, AI extraction, Supabase and a responsive finance dashboard.
+
+[Watch the 24-second proof walkthrough](evidence/v2/FinFlow-v2-Proof-Walkthrough.mp4) · [Explore the n8n workflows](workflows/README.md) · [Run locally](#run-the-demo) · [Deployment & authentication](docs/DEPLOYMENT.md)
+
+![FinFlow AI dashboard with synthetic invoice data](evidence/v2/screenshots/FinFlow-v2-overview.jpg)
+
+> This is a working synthetic-data portfolio prototype. It does not initiate real bank payments, file tax returns or store actual customer records.
+
+## Business problems and solutions
+
+| Problem | FinFlow solution |
+| --- | --- |
+| Manual invoice processing | Text/PDF/image intake, template parser/OCR, optional n8n AI extraction |
+| Duplicate or invalid billing | 13 deterministic checks, GSTIN format and arithmetic, supplier/PO/GRN match |
+| Approval delays | Review queue, audit notes, configurable extra confirmation |
+| Lost exceptions | Correction and revision history, mandatory revalidation |
+| Bank matching backlog | Batch CSV, unique bank reference, exact approved invoice matching |
+| Overdue payables | Aging buckets, follow-up list and n8n action digest |
+| Lack of accountability | Policy controls, audit exports, approved-access gate and per-user workspaces |
+
+| Validation workbench | Bank reconciliation |
+| --- | --- |
+| ![Validation checks](evidence/v2/screenshots/FinFlow-v2-validation.jpg) | ![Bank matching](evidence/v2/screenshots/FinFlow-v2-reconciliation.jpg) |
+
+![Audit trail for a synthetic browser walkthrough](evidence/v2/screenshots/FinFlow-v2-audit.jpg)
+
+These are genuine browser captures from the synthetic v2 lifecycle test. The proof video is a screenshot-based walkthrough, not a live video recording.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI[Finance dashboard] --> AUTH[Supabase Auth]
+    AUTH --> GATE[Verified email and owner approval]
+    GATE --> EDGE[JWT-verified Edge Function]
+    EDGE --> DB[(RLS-protected workspace and audit log)]
+    LOCAL[Node.js local demo] --> OCR[PDF / image / text extraction]
+    LOCAL --> SQL[(SQLite)]
+    OCR --> VALIDATE[Deterministic validation]
+    VALIDATE --> REVIEW[Human decision and correction]
+    REVIEW --> MATCH[Bank matching and aging]
+    MATCH --> UI
+    LOCAL -. optional authenticated endpoints .-> N8N[n8n draft workflows]
+    N8N --> VALIDATE
+```
+
+The local engine and Edge Function share the validation and workspace business logic. Financial calculations use integer paise. Hosted mode never falls back to browser-local data on authorization failures.
+
+## n8n automation evidence
+
+| Workflow | What was tested |
+| --- | --- |
+| [01 · Invoice validation and 3-way match](workflows/01-invoice-validation.n8n.json) | 14 synthetic validation scenarios, pinned webhook test |
+| [02 · AI invoice extraction](workflows/02-ai-extraction.n8n.json) | Live synthetic Gemini extraction; human-review policy |
+| [03 · Payables aging and action digest](workflows/03-aging-digest.n8n.json) | Hosted manual QA execution 35747, self-test PASS |
+
+All three workflow exports and their Workflow SDK source are included. The current n8n workflows are drafts. Do not publish unauthenticated endpoints; no real banking or outbound messages were sent. The [evidence directory](evidence/) contains sanitized actual execution receipts, test logs, browser captures and scope notes. [Workflow maps](workflows/README.md) describe the genuine exported nodes; they are not claimed to be n8n canvas screenshots.
+
+## Run the demo
+
+Requirements: Node.js 24 recommended (22.13+), Poppler (pdfinfo/pdftotext/pdftoppm) and Tesseract for OCR. Windows users can install utilities in PATH or run WSL.
+
+```sh
+git clone https://github.com/Siddhesh2006-nn/FinFlow.git
+cd FinFlow
+npm ci
+npm test
+npm start
+```
+
+Open http://127.0.0.1:4173. Select **New invoice → Load sample invoice → Extract & validate**. Review the invoice, approve with a note, select **Reconciliation → Load matching example → Run matching** and inspect Audit trail. The 13 starting records and all invoice documents are fictional.
+
+For VS Code, open the cloned folder or `FinFlow.code-workspace`. See the preconfigured launch profile and tasks in `.vscode/`.
+
+```sh
+npm run preview  # standalone synthetic HTML; no credentials
+npm run verify   # tests + preview build
+```
+
+## Hosted access and Vercel
+
+The hosted build has a separate Supabase-authenticated login gate with verified email, pending requests, owner-only approval/revocation and session refresh. New verified users remain pending; the owner opens **Settings → Access requests** to approve them. Each user operates an isolated synthetic workspace rather than a shared client ledger. Revocation locks the UI at the next API call or access check (20-second poll), and the database rechecks approval before any workspace commit.
+
+Set the following Vercel environment variables, then import the repo using the Other framework preset. `vercel.json` builds `dist/`.
+
+```env
+FINFLOW_SUPABASE_URL=https://your-project-ref.supabase.co
+FINFLOW_SUPABASE_PUBLISHABLE_KEY=sb_publishable_replace_me
+```
+
+Use **only an enabled publishable key** in frontend configuration. A new project needs the ordered migrations, a provisioned owner address, Auth email confirmation and redirect settings, and the JWT-verified Edge Function. [Full deployment and operating guide](docs/DEPLOYMENT.md).
+
+## Repository structure
+
+```
+FinFlow/
+├── public/               # Dashboard, login, CSS and access controls
+├── src/                  # Rules, OCR, local API/store, Vercel and preview builds
+├── supabase/
+│   ├── migrations/       # Workspace, audit, owner approval and access grants
+│   └── functions/finflow/ # JWT-verified Edge Function
+├── workflows/            # Actual sanitized n8n exports and SDK sources
+├── fixtures/             # Synthetic documents and reference records
+├── tests/                # Validation, persistence, API and auth/build tests
+├── evidence/             # Actual screenshots/video, tests and execution receipts
+├── docs/                 # Blueprint, deployment, employer research
+├── .github/workflows/    # CI
+├── .vscode/              # Debugger and development tasks
+├── FinFlow.code-workspace
+├── vercel.json
+└── README.md
+```
+
+## Verification and limits
+
+- **47 local tests passing**, including 7 additional hosted access-gate/build tests with simulated Auth responses.
+- Actual local PDF and PNG OCR, API lifecycle, batch matching, corrections, reference locks and restart persistence tested.
+- Actual browser walkthrough of invoice intake, approval, bank matching and audit trail passed.
+- Dedicated Supabase project migration, Edge Function v2 deployment, owner configuration and database access checks verified. Unknown/unverified users denied; public browser roles cannot access approval tables or RPCs.
+- Cloud signup, email verification, live approval/revocation, Vercel deployment and authenticated n8n-to-dashboard integration require actual environment verification. Google OAuth is not configured. No independent maker-checker RBAC, ERP posting, real bank API, partial PO billing, tax registry or calibrated AI confidence. The extra approval threshold is an additional confirmation, not a second independent role.
+- Security advisor informational notices about RLS with no policies are intentional for backend-only tables. Production use requires dedicated role segregation, privacy/retention, backup/recovery, secure uploads and real integration acceptance testing.
+
+[Master blueprint](docs/CLIENT-BLUEPRINT.md) · [Release checks](evidence/v3/) · [Local test log](evidence/v2/release-regression.log)
