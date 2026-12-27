@@ -56,11 +56,11 @@ The local engine and Edge Function share the validation and workspace business l
 | [02 · AI invoice extraction](workflows/02-ai-extraction.n8n.json) | Live synthetic Gemini extraction; human-review policy |
 | [03 · Payables aging and action digest](workflows/03-aging-digest.n8n.json) | Hosted manual QA execution 35747, self-test PASS |
 
-All three workflow exports and their Workflow SDK source are included. The current n8n workflows are drafts. Do not publish unauthenticated endpoints; no real banking or outbound messages were sent. The [evidence directory](evidence/) contains sanitized actual execution receipts, test logs, browser captures and scope notes. [Workflow maps](workflows/README.md) describe the genuine exported nodes; they are not claimed to be n8n canvas screenshots. The following is an **actual editor capture** from the signed-in n8n instance:
+All three workflow exports and their Workflow SDK source are included. The current n8n workflows are drafts. Do not publish unauthenticated endpoints; no real banking or outbound messages were sent. The [evidence directory](evidence/) contains sanitized actual execution receipts, test logs, browser captures and scope notes. [Workflow maps](workflows/README.md) describe the genuine exported nodes; they are not claimed to be n8n canvas screenshots. All three original n8n editor screenshots are available in the [workflow atlas](workflows/README.md). Here is the invoice validation canvas:
 
 ![Original n8n invoice validation workflow](evidence/n8n/01-Invoice-Validation-Canvas.jpg)
 
-The second and third editor pages returned HTTP 502; their real exports and execution receipts are included rather than fabricated screenshots. [Canvas capture notes](evidence/n8n/README.md).
+**More genuine n8n editor captures:** [02 — AI invoice extraction](evidence/n8n/02-AI-Invoice-Extraction-Canvas.jpg) · [03 — Payables aging and action digest](evidence/n8n/03-Payables-Aging-Digest-Canvas.jpg) · [Canvas capture notes](evidence/n8n/README.md).
 
 ## Run the demo
 
