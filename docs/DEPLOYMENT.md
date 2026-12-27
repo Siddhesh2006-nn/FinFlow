@@ -16,7 +16,7 @@ Open FinFlow.code-workspace or the folder. Node >=22.13 (24 recommended), Popple
 6. Sign up and verify the owner email, then sign in. Use a separate verified synthetic test user to request access; owner Settings → Access requests → Approve. Confirm tester can access their own workspace only. Revoke and confirm UI locks on next API/poll; direct API call must deny. Verify email confirmation and session expiry. Do not share the test user's password in GitHub or chat.
 
 ## Actual hosted project status
-Dedicated project provisioned, both migrations applied, original owner email configured (waiting for verified sign-in), Edge v2 active with JWT verification. All nine SQL checks passed. Vercel project imported from the public GitHub repository; production URL https://finflow-ten-jade.vercel.app/ returned the owner-approved sign-in screen. Actual account signup/owner approval/second-user revoke and Auth redirect settings still need live verification.
+Dedicated project provisioned, both migrations applied, original owner email configured (waiting for verified sign-in), Edge v2 active with JWT verification. All nine SQL checks passed. Vercel project imported from the public GitHub repository; production URL https://finflow-ten-jade.vercel.app/ returned the owner-approved sign-in screen. The Supabase Site URL and sole redirect allowlist entry are the exact production URL; email confirmation and signup are enabled, anonymous login is disabled. Actual account signup, email delivery, owner approval and second-user revocation still need end-to-end verification.
 
 ## n8n
 - Three draft workflows: invoice validation, AI extraction, and payables aging. Import exports from workflows or inspect SDK source.
