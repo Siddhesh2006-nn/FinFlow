@@ -5,7 +5,23 @@
   "github_repository": "https://github.com/Siddhesh2006-nn/FinFlow",
   "branch": "main",
   "build_status": "successful",
-  "public_page_browser_verification": "FinFlow AI | Financial Operations — Welcome back, verified-account sign in, workspace owner approval, isolated records",
+  "public_page_browser_verification": "FinFlow AI | Financial Operations \u2014 Welcome back, verified-account sign in, workspace owner approval, isolated records",
   "screenshot": "FinFlow-v3-Live-Authentication.jpg",
-  "limitations": "Actual signup, email confirmation, owner approval/revocation and authenticated n8n dashboard connection remain unverified. All records in the test evidence are synthetic."
+  "limitations": "Actual signup, email confirmation, owner approval/revocation and authenticated n8n dashboard connection remain unverified. All records in the test evidence are synthetic.",
+  "verified_supabase_auth_settings": {
+    "site_url": "https://finflow-ten-jade.vercel.app/",
+    "redirect_allowlist": [
+      "https://finflow-ten-jade.vercel.app/"
+    ],
+    "email_confirmation_required": true,
+    "email_provider_enabled": true,
+    "signup_enabled": true,
+    "anonymous_signin_enabled": false
+  },
+  "github_ci": {
+    "verified_run_url": "https://github.com/Siddhesh2006-nn/FinFlow/actions/runs/52138114960",
+    "conclusion": "success",
+    "tested_commit": "595c8a7daa5b71ccee994eed819fe6ba22e86d4c",
+    "file_integrity_at_tested_commit": "71/71 paths and Git blob SHA hashes matched local release"
+  }
 }
