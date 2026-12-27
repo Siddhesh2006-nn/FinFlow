@@ -1,0 +1,1 @@
+{"version":"2.0.0","tasks":[{"label":"FinFlow: test","type":"shell","command":"npm test","group":{"kind":"test","isDefault":true},"problemMatcher":[]},{"label":"FinFlow: run","type":"shell","command":"npm start","problemMatcher":[]},{"label":"FinFlow: generate offline preview","type":"shell","command":"npm run preview","problemMatcher":[]}]}
