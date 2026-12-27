@@ -2,7 +2,7 @@
 
 **From invoice intake to verified reconciliation.** A business automation engineering portfolio project using n8n, deterministic financial validation, AI extraction, Supabase and a responsive finance dashboard.
 
-[Watch the 24-second proof walkthrough](evidence/v2/FinFlow-v2-Proof-Walkthrough.mp4) · [Explore the n8n workflows](workflows/README.md) · [Run locally](#run-the-demo) · [Deployment & authentication](docs/DEPLOYMENT.md)
+[Live Vercel dashboard](https://finflow-ten-jade.vercel.app/) · [Watch the 24-second proof walkthrough](evidence/v2/FinFlow-v2-Proof-Walkthrough.mp4) · [Explore the n8n workflows](workflows/README.md) · [Run locally](#run-the-demo) · [Deployment & authentication](docs/DEPLOYMENT.md)
 
 ![FinFlow AI dashboard with synthetic invoice data](evidence/v2/screenshots/FinFlow-v2-overview.jpg)
 
@@ -81,6 +81,10 @@ npm run verify   # tests + preview build
 
 ## Hosted access and Vercel
 
+**Live:** [finflow-ten-jade.vercel.app](https://finflow-ten-jade.vercel.app/). The GitHub-backed Vercel deployment completed on December 27, 2026 and the public login screen was verified. No signed-in customer data is exposed from the public page.
+
+![Actual live Vercel authentication screen](evidence/v3/FinFlow-v3-Live-Authentication.jpg)
+
 The hosted build has a separate Supabase-authenticated login gate with verified email, pending requests, owner-only approval/revocation and session refresh. New verified users remain pending; the owner opens **Settings → Access requests** to approve them. Each user operates an isolated synthetic workspace rather than a shared client ledger. Revocation locks the UI at the next API call or access check (20-second poll), and the database rechecks approval before any workspace commit.
 
 Set the following Vercel environment variables, then import the repo using the Other framework preset. `vercel.json` builds `dist/`.
@@ -119,7 +123,7 @@ FinFlow/
 - Actual local PDF and PNG OCR, API lifecycle, batch matching, corrections, reference locks and restart persistence tested.
 - Actual browser walkthrough of invoice intake, approval, bank matching and audit trail passed.
 - Dedicated Supabase project migration, Edge Function v2 deployment, owner configuration and database access checks verified. Unknown/unverified users denied; public browser roles cannot access approval tables or RPCs.
-- Cloud signup, email verification, live approval/revocation, Vercel deployment and authenticated n8n-to-dashboard integration require actual environment verification. Google OAuth is not configured. No independent maker-checker RBAC, ERP posting, real bank API, partial PO billing, tax registry or calibrated AI confidence. The extra approval threshold is an additional confirmation, not a second independent role.
+- Vercel deployment and the public sign-in gate were verified. Cloud signup, email verification, live approval/revocation and authenticated n8n-to-dashboard integration still require end-to-end verification. Google OAuth is not configured. No independent maker-checker RBAC, ERP posting, real bank API, partial PO billing, tax registry or calibrated AI confidence. The extra approval threshold is an additional confirmation, not a second independent role.
 - Security advisor informational notices about RLS with no policies are intentional for backend-only tables. Production use requires dedicated role segregation, privacy/retention, backup/recovery, secure uploads and real integration acceptance testing.
 
 [Master blueprint](docs/CLIENT-BLUEPRINT.md) · [Release checks](evidence/v3/) · [Local test log](evidence/v2/release-regression.log)
