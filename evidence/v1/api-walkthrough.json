@@ -1,0 +1,670 @@
+[
+  {
+    "title": "Upload an actual synthetic PDF",
+    "route": "/api/intake",
+    "method": "POST",
+    "httpStatus": 200,
+    "result": {
+      "id": 1,
+      "invoice": {
+        "invoiceNumber": "INV-1042",
+        "vendorGstin": "27ABCDE1234F1Z5",
+        "vendorName": "Meridian Industrial",
+        "buyerGstin": "27FGHIJ5678K1Z2",
+        "poNumber": "PO-2026-041",
+        "invoiceDate": "2026-12-15",
+        "dueDate": "2027-01-14",
+        "bankLast4": "4821",
+        "subtotal": 2500000,
+        "cgst": 225000,
+        "sgst": 225000,
+        "igst": 0,
+        "total": 2950000,
+        "confidence": 1,
+        "lines": [
+          {
+            "sku": "STEEL-A",
+            "quantity": 10,
+            "unitPrice": 250000,
+            "taxRate": 18
+          }
+        ]
+      },
+      "key": "27ABCDE1234F1Z5|INV-1042",
+      "checks": [
+        {
+          "code": "REQUIRED",
+          "passed": true,
+          "detail": "Required invoice, PO, lines and totals"
+        },
+        {
+          "code": "GSTIN_FORMAT",
+          "passed": true,
+          "detail": "GSTIN format only; no registry verification"
+        },
+        {
+          "code": "DATES",
+          "passed": true,
+          "detail": "Valid ISO dates; due date cannot precede invoice"
+        },
+        {
+          "code": "EXTRACTION",
+          "passed": true,
+          "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+        },
+        {
+          "code": "DUPLICATE",
+          "passed": true,
+          "detail": "Supplier GSTIN + normalized invoice number"
+        },
+        {
+          "code": "VENDOR",
+          "passed": true,
+          "detail": "Supplier exists in approved master"
+        },
+        {
+          "code": "BANK_DETAILS",
+          "passed": true,
+          "detail": "Bank last four match supplier master (not full verification)"
+        },
+        {
+          "code": "LINE_FIELDS",
+          "passed": true,
+          "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+        },
+        {
+          "code": "TOTALS",
+          "passed": true,
+          "detail": "Recompute subtotal, total tax and grand total in paise"
+        },
+        {
+          "code": "TAX_SPLIT",
+          "passed": true,
+          "detail": "Demo intra/inter-state split using GSTIN prefixes"
+        },
+        {
+          "code": "PO",
+          "passed": true,
+          "detail": "Purchase order belongs to supplier"
+        },
+        {
+          "code": "RECEIPT",
+          "passed": true,
+          "detail": "Goods receipt exists"
+        },
+        {
+          "code": "THREE_WAY",
+          "passed": true,
+          "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+        }
+      ],
+      "exceptions": [],
+      "status": "PENDING_APPROVAL",
+      "method": "pdf-text"
+    }
+  },
+  {
+    "title": "Duplicate submission is blocked",
+    "route": "/api/intake",
+    "method": "POST",
+    "httpStatus": 200,
+    "result": {
+      "id": 1,
+      "invoice": {
+        "invoiceNumber": "INV-1042",
+        "vendorGstin": "27ABCDE1234F1Z5",
+        "vendorName": "Meridian Industrial",
+        "buyerGstin": "27FGHIJ5678K1Z2",
+        "poNumber": "PO-2026-041",
+        "invoiceDate": "2026-12-15",
+        "dueDate": "2027-01-14",
+        "bankLast4": "4821",
+        "subtotal": 2500000,
+        "cgst": 225000,
+        "sgst": 225000,
+        "igst": 0,
+        "total": 2950000,
+        "confidence": 1,
+        "lines": [
+          {
+            "sku": "STEEL-A",
+            "quantity": 10,
+            "unitPrice": 250000,
+            "taxRate": 18
+          }
+        ]
+      },
+      "key": "27ABCDE1234F1Z5|INV-1042",
+      "checks": [
+        {
+          "code": "REQUIRED",
+          "passed": true,
+          "detail": "Required invoice, PO, lines and totals"
+        },
+        {
+          "code": "GSTIN_FORMAT",
+          "passed": true,
+          "detail": "GSTIN format only; no registry verification"
+        },
+        {
+          "code": "DATES",
+          "passed": true,
+          "detail": "Valid ISO dates; due date cannot precede invoice"
+        },
+        {
+          "code": "EXTRACTION",
+          "passed": true,
+          "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+        },
+        {
+          "code": "DUPLICATE",
+          "passed": false,
+          "detail": "Supplier GSTIN + normalized invoice number"
+        },
+        {
+          "code": "VENDOR",
+          "passed": true,
+          "detail": "Supplier exists in approved master"
+        },
+        {
+          "code": "BANK_DETAILS",
+          "passed": true,
+          "detail": "Bank last four match supplier master (not full verification)"
+        },
+        {
+          "code": "LINE_FIELDS",
+          "passed": true,
+          "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+        },
+        {
+          "code": "TOTALS",
+          "passed": true,
+          "detail": "Recompute subtotal, total tax and grand total in paise"
+        },
+        {
+          "code": "TAX_SPLIT",
+          "passed": true,
+          "detail": "Demo intra/inter-state split using GSTIN prefixes"
+        },
+        {
+          "code": "PO",
+          "passed": true,
+          "detail": "Purchase order belongs to supplier"
+        },
+        {
+          "code": "RECEIPT",
+          "passed": true,
+          "detail": "Goods receipt exists"
+        },
+        {
+          "code": "THREE_WAY",
+          "passed": true,
+          "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+        }
+      ],
+      "exceptions": [
+        "DUPLICATE"
+      ],
+      "status": "DUPLICATE_BLOCKED",
+      "method": "pdf-text"
+    }
+  },
+  {
+    "title": "Human approval with review note",
+    "route": "/api/invoices/1/decision",
+    "method": "POST",
+    "httpStatus": 200,
+    "result": {
+      "id": 1,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "title": "Wrong bank amount is held",
+    "route": "/api/reconcile",
+    "method": "POST",
+    "httpStatus": 200,
+    "result": {
+      "status": "REVIEW",
+      "reason": "NO_APPROVED_EXACT_MATCH"
+    }
+  },
+  {
+    "title": "Exact bank amount is reconciled",
+    "route": "/api/reconcile",
+    "method": "POST",
+    "httpStatus": 200,
+    "result": {
+      "status": "RECONCILED",
+      "id": 1,
+      "reference": "UTR-DEMO-001"
+    }
+  },
+  {
+    "title": "Audit trail and final record",
+    "route": "/api/state",
+    "method": "GET",
+    "httpStatus": 200,
+    "result": {
+      "invoices": [
+        {
+          "id": 1,
+          "invoice_key": "27ABCDE1234F1Z5|INV-1042",
+          "invoice_number": "INV-1042",
+          "vendor": "Meridian Industrial",
+          "total": 2950000,
+          "status": "RECONCILED",
+          "created_at": "2026-12-27T12:22:09.342Z",
+          "details": {
+            "invoice": {
+              "invoiceNumber": "INV-1042",
+              "vendorGstin": "27ABCDE1234F1Z5",
+              "vendorName": "Meridian Industrial",
+              "buyerGstin": "27FGHIJ5678K1Z2",
+              "poNumber": "PO-2026-041",
+              "invoiceDate": "2026-12-15",
+              "dueDate": "2027-01-14",
+              "bankLast4": "4821",
+              "subtotal": 2500000,
+              "cgst": 225000,
+              "sgst": 225000,
+              "igst": 0,
+              "total": 2950000,
+              "confidence": 1,
+              "lines": [
+                {
+                  "sku": "STEEL-A",
+                  "quantity": 10,
+                  "unitPrice": 250000,
+                  "taxRate": 18
+                }
+              ]
+            },
+            "key": "27ABCDE1234F1Z5|INV-1042",
+            "checks": [
+              {
+                "code": "REQUIRED",
+                "passed": true,
+                "detail": "Required invoice, PO, lines and totals"
+              },
+              {
+                "code": "GSTIN_FORMAT",
+                "passed": true,
+                "detail": "GSTIN format only; no registry verification"
+              },
+              {
+                "code": "DATES",
+                "passed": true,
+                "detail": "Valid ISO dates; due date cannot precede invoice"
+              },
+              {
+                "code": "EXTRACTION",
+                "passed": true,
+                "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+              },
+              {
+                "code": "DUPLICATE",
+                "passed": true,
+                "detail": "Supplier GSTIN + normalized invoice number"
+              },
+              {
+                "code": "VENDOR",
+                "passed": true,
+                "detail": "Supplier exists in approved master"
+              },
+              {
+                "code": "BANK_DETAILS",
+                "passed": true,
+                "detail": "Bank last four match supplier master (not full verification)"
+              },
+              {
+                "code": "LINE_FIELDS",
+                "passed": true,
+                "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+              },
+              {
+                "code": "TOTALS",
+                "passed": true,
+                "detail": "Recompute subtotal, total tax and grand total in paise"
+              },
+              {
+                "code": "TAX_SPLIT",
+                "passed": true,
+                "detail": "Demo intra/inter-state split using GSTIN prefixes"
+              },
+              {
+                "code": "PO",
+                "passed": true,
+                "detail": "Purchase order belongs to supplier"
+              },
+              {
+                "code": "RECEIPT",
+                "passed": true,
+                "detail": "Goods receipt exists"
+              },
+              {
+                "code": "THREE_WAY",
+                "passed": true,
+                "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+              }
+            ],
+            "exceptions": [],
+            "status": "PENDING_APPROVAL"
+          },
+          "bank_ref": "UTR-DEMO-001"
+        }
+      ],
+      "audit": [
+        {
+          "id": 5,
+          "invoice_id": 1,
+          "event": "RECONCILED",
+          "actor": "automation",
+          "note": "Bank reference UTR-DEMO-001",
+          "at": "2026-12-27T12:22:09.408Z"
+        },
+        {
+          "id": 4,
+          "invoice_id": null,
+          "event": "BANK_REVIEW",
+          "actor": "automation",
+          "note": "NO_APPROVED_EXACT_MATCH",
+          "at": "2026-12-27T12:22:09.405Z"
+        },
+        {
+          "id": 3,
+          "invoice_id": 1,
+          "event": "APPROVED",
+          "actor": "demo-reviewer",
+          "note": "Verified synthetic PO and goods receipt",
+          "at": "2026-12-27T12:22:09.402Z"
+        },
+        {
+          "id": 2,
+          "invoice_id": 1,
+          "event": "DUPLICATE_BLOCKED",
+          "actor": "automation",
+          "note": "Repeat invoice key",
+          "at": "2026-12-27T12:22:09.396Z"
+        },
+        {
+          "id": 1,
+          "invoice_id": 1,
+          "event": "INGESTED",
+          "actor": "automation",
+          "note": "PENDING_APPROVAL • ",
+          "at": "2026-12-27T12:22:09.342Z"
+        }
+      ],
+      "master": {
+        "vendors": [
+          {
+            "gstin": "27ABCDE1234F1Z5",
+            "name": "Meridian Industrial",
+            "bankLast4": "4821"
+          }
+        ],
+        "purchaseOrders": [
+          {
+            "number": "PO-2026-041",
+            "vendorGstin": "27ABCDE1234F1Z5",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10,
+                "unitPrice": 2500,
+                "taxRate": 18
+              }
+            ]
+          },
+          {
+            "number": "PO-2026-042",
+            "vendorGstin": "27ABCDE1234F1Z5",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10,
+                "unitPrice": 2500,
+                "taxRate": 18
+              }
+            ]
+          },
+          {
+            "number": "PO-2026-043",
+            "vendorGstin": "27ABCDE1234F1Z5",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10,
+                "unitPrice": 2500,
+                "taxRate": 18
+              }
+            ]
+          },
+          {
+            "number": "PO-2026-044",
+            "vendorGstin": "27ABCDE1234F1Z5",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10,
+                "unitPrice": 2500,
+                "taxRate": 18
+              }
+            ]
+          },
+          {
+            "number": "PO-2026-045",
+            "vendorGstin": "27ABCDE1234F1Z5",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10,
+                "unitPrice": 2500,
+                "taxRate": 18
+              }
+            ]
+          },
+          {
+            "number": "PO-2026-046",
+            "vendorGstin": "27ABCDE1234F1Z5",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10,
+                "unitPrice": 2500,
+                "taxRate": 18
+              }
+            ]
+          },
+          {
+            "number": "PO-2026-047",
+            "vendorGstin": "27ABCDE1234F1Z5",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10,
+                "unitPrice": 2500,
+                "taxRate": 18
+              }
+            ]
+          },
+          {
+            "number": "PO-2026-048",
+            "vendorGstin": "27ABCDE1234F1Z5",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10,
+                "unitPrice": 2500,
+                "taxRate": 18
+              }
+            ]
+          },
+          {
+            "number": "PO-2026-049",
+            "vendorGstin": "27ABCDE1234F1Z5",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10,
+                "unitPrice": 2500,
+                "taxRate": 18
+              }
+            ]
+          },
+          {
+            "number": "PO-2026-050",
+            "vendorGstin": "27ABCDE1234F1Z5",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10,
+                "unitPrice": 2500,
+                "taxRate": 18
+              }
+            ]
+          },
+          {
+            "number": "PO-2026-051",
+            "vendorGstin": "27ABCDE1234F1Z5",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10,
+                "unitPrice": 2500,
+                "taxRate": 18
+              }
+            ]
+          },
+          {
+            "number": "PO-2026-052",
+            "vendorGstin": "27ABCDE1234F1Z5",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10,
+                "unitPrice": 2500,
+                "taxRate": 18
+              }
+            ]
+          }
+        ],
+        "receipts": [
+          {
+            "poNumber": "PO-2026-041",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10
+              }
+            ]
+          },
+          {
+            "poNumber": "PO-2026-042",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10
+              }
+            ]
+          },
+          {
+            "poNumber": "PO-2026-043",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10
+              }
+            ]
+          },
+          {
+            "poNumber": "PO-2026-044",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10
+              }
+            ]
+          },
+          {
+            "poNumber": "PO-2026-045",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10
+              }
+            ]
+          },
+          {
+            "poNumber": "PO-2026-046",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10
+              }
+            ]
+          },
+          {
+            "poNumber": "PO-2026-047",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10
+              }
+            ]
+          },
+          {
+            "poNumber": "PO-2026-048",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10
+              }
+            ]
+          },
+          {
+            "poNumber": "PO-2026-049",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10
+              }
+            ]
+          },
+          {
+            "poNumber": "PO-2026-050",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10
+              }
+            ]
+          },
+          {
+            "poNumber": "PO-2026-051",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10
+              }
+            ]
+          },
+          {
+            "poNumber": "PO-2026-052",
+            "lines": [
+              {
+                "sku": "STEEL-A",
+                "quantity": 10
+              }
+            ]
+          }
+        ],
+        "existingKeys": [
+          "27ABCDE1234F1Z5|INV-1042"
+        ]
+      },
+      "mode": "local deterministic demo"
+    }
+  }
+]

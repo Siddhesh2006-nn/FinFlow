@@ -1,0 +1,2927 @@
+{
+  "execution": {
+    "id": "35696",
+    "workflowId": "peTE3y9LFpwEknhr",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-12-27T12:15:18.253Z",
+    "stoppedAt": "2026-12-27T12:15:20.462Z",
+    "retryOf": null,
+    "retrySuccessId": null,
+    "waitTill": null
+  },
+  "results": {
+    "Verify expected result": [
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [],
+        "status": "PENDING_APPROVAL",
+        "caseName": "clean",
+        "expected": [],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "INVALID",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": false,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": false,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "GSTIN_FORMAT",
+          "TAX_SPLIT"
+        ],
+        "status": "REVIEW",
+        "caseName": "invalid GSTIN",
+        "expected": [
+          "GSTIN_FORMAT"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-02-30",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": false,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "DATES"
+        ],
+        "status": "REVIEW",
+        "caseName": "bad date",
+        "expected": [
+          "DATES"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2900000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": false,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "TOTALS"
+        ],
+        "status": "REVIEW",
+        "caseName": "total mismatch",
+        "expected": [
+          "TOTALS"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": false,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "DUPLICATE"
+        ],
+        "status": "REVIEW",
+        "caseName": "duplicate",
+        "expected": [
+          "DUPLICATE"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ZZZZZ1234Z1Z1",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ZZZZZ1234Z1Z1|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": false,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": false,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": false,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": false,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "VENDOR",
+          "BANK_DETAILS",
+          "PO",
+          "THREE_WAY"
+        ],
+        "status": "REVIEW",
+        "caseName": "unknown vendor",
+        "expected": [
+          "VENDOR"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "7777",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": false,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "BANK_DETAILS"
+        ],
+        "status": "REVIEW",
+        "caseName": "bank changed",
+        "expected": [
+          "BANK_DETAILS"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-UNKNOWN",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": false,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": false,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": false,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "PO",
+          "RECEIPT",
+          "THREE_WAY"
+        ],
+        "status": "REVIEW",
+        "caseName": "PO missing",
+        "expected": [
+          "PO",
+          "RECEIPT",
+          "THREE_WAY"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 9,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": false,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": false,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": false,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "TOTALS",
+          "TAX_SPLIT",
+          "THREE_WAY"
+        ],
+        "status": "REVIEW",
+        "caseName": "quantity mismatch",
+        "expected": [
+          "THREE_WAY",
+          "TOTALS"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 240000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": false,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": false,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": false,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "TOTALS",
+          "TAX_SPLIT",
+          "THREE_WAY"
+        ],
+        "status": "REVIEW",
+        "caseName": "price mismatch",
+        "expected": [
+          "THREE_WAY",
+          "TOTALS"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 0,
+          "sgst": 0,
+          "igst": 450000,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": false,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "TAX_SPLIT"
+        ],
+        "status": "REVIEW",
+        "caseName": "tax split",
+        "expected": [
+          "TAX_SPLIT"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": null,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": false,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": false,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "REQUIRED",
+          "TOTALS"
+        ],
+        "status": "REVIEW",
+        "caseName": "missing total",
+        "expected": [
+          "REQUIRED",
+          "TOTALS"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 0.5,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": false,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "EXTRACTION"
+        ],
+        "status": "REVIEW",
+        "caseName": "low confidence",
+        "expected": [
+          "EXTRACTION"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": []
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": false,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": false,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": false,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": false,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": false,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "REQUIRED",
+          "LINE_FIELDS",
+          "TOTALS",
+          "TAX_SPLIT",
+          "THREE_WAY"
+        ],
+        "status": "REVIEW",
+        "caseName": "missing lines",
+        "expected": [
+          "REQUIRED",
+          "LINE_FIELDS",
+          "THREE_WAY"
+        ],
+        "qa": "PASS"
+      }
+    ],
+    "Approval queue result": [
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [],
+        "status": "PENDING_APPROVAL",
+        "caseName": "clean",
+        "expected": [],
+        "qa": "PASS"
+      }
+    ],
+    "Exception queue result": [
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "INVALID",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": false,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": false,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "GSTIN_FORMAT",
+          "TAX_SPLIT"
+        ],
+        "status": "REVIEW",
+        "caseName": "invalid GSTIN",
+        "expected": [
+          "GSTIN_FORMAT"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-02-30",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": false,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "DATES"
+        ],
+        "status": "REVIEW",
+        "caseName": "bad date",
+        "expected": [
+          "DATES"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2900000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": false,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "TOTALS"
+        ],
+        "status": "REVIEW",
+        "caseName": "total mismatch",
+        "expected": [
+          "TOTALS"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": false,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "DUPLICATE"
+        ],
+        "status": "REVIEW",
+        "caseName": "duplicate",
+        "expected": [
+          "DUPLICATE"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ZZZZZ1234Z1Z1",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ZZZZZ1234Z1Z1|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": false,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": false,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": false,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": false,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "VENDOR",
+          "BANK_DETAILS",
+          "PO",
+          "THREE_WAY"
+        ],
+        "status": "REVIEW",
+        "caseName": "unknown vendor",
+        "expected": [
+          "VENDOR"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "7777",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": false,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "BANK_DETAILS"
+        ],
+        "status": "REVIEW",
+        "caseName": "bank changed",
+        "expected": [
+          "BANK_DETAILS"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-UNKNOWN",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": false,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": false,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": false,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "PO",
+          "RECEIPT",
+          "THREE_WAY"
+        ],
+        "status": "REVIEW",
+        "caseName": "PO missing",
+        "expected": [
+          "PO",
+          "RECEIPT",
+          "THREE_WAY"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 9,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": false,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": false,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": false,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "TOTALS",
+          "TAX_SPLIT",
+          "THREE_WAY"
+        ],
+        "status": "REVIEW",
+        "caseName": "quantity mismatch",
+        "expected": [
+          "THREE_WAY",
+          "TOTALS"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 240000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": false,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": false,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": false,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "TOTALS",
+          "TAX_SPLIT",
+          "THREE_WAY"
+        ],
+        "status": "REVIEW",
+        "caseName": "price mismatch",
+        "expected": [
+          "THREE_WAY",
+          "TOTALS"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 0,
+          "sgst": 0,
+          "igst": 450000,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": false,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "TAX_SPLIT"
+        ],
+        "status": "REVIEW",
+        "caseName": "tax split",
+        "expected": [
+          "TAX_SPLIT"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": null,
+          "confidence": 1,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": false,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": false,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "REQUIRED",
+          "TOTALS"
+        ],
+        "status": "REVIEW",
+        "caseName": "missing total",
+        "expected": [
+          "REQUIRED",
+          "TOTALS"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 0.5,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 250000,
+              "taxRate": 18
+            }
+          ]
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": true,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": false,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": true,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": true,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": true,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": true,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "EXTRACTION"
+        ],
+        "status": "REVIEW",
+        "caseName": "low confidence",
+        "expected": [
+          "EXTRACTION"
+        ],
+        "qa": "PASS"
+      },
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "vendorName": "Meridian Industrial",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 2500000,
+          "cgst": 225000,
+          "sgst": 225000,
+          "igst": 0,
+          "total": 2950000,
+          "confidence": 1,
+          "lines": []
+        },
+        "key": "27ABCDE1234F1Z5|INV-1042",
+        "checks": [
+          {
+            "code": "REQUIRED",
+            "passed": false,
+            "detail": "Required invoice, PO, lines and totals"
+          },
+          {
+            "code": "GSTIN_FORMAT",
+            "passed": true,
+            "detail": "GSTIN format only; no registry verification"
+          },
+          {
+            "code": "DATES",
+            "passed": true,
+            "detail": "Valid ISO dates; due date cannot precede invoice"
+          },
+          {
+            "code": "EXTRACTION",
+            "passed": true,
+            "detail": "Extraction confidence ≥ 90%; heuristic, not calibrated"
+          },
+          {
+            "code": "DUPLICATE",
+            "passed": true,
+            "detail": "Supplier GSTIN + normalized invoice number"
+          },
+          {
+            "code": "VENDOR",
+            "passed": true,
+            "detail": "Supplier exists in approved master"
+          },
+          {
+            "code": "BANK_DETAILS",
+            "passed": true,
+            "detail": "Bank last four match supplier master (not full verification)"
+          },
+          {
+            "code": "LINE_FIELDS",
+            "passed": false,
+            "detail": "Positive integer quantities, supported demo GST rates, unique SKU"
+          },
+          {
+            "code": "TOTALS",
+            "passed": false,
+            "detail": "Recompute subtotal, total tax and grand total in paise"
+          },
+          {
+            "code": "TAX_SPLIT",
+            "passed": false,
+            "detail": "Demo intra/inter-state split using GSTIN prefixes"
+          },
+          {
+            "code": "PO",
+            "passed": true,
+            "detail": "Purchase order belongs to supplier"
+          },
+          {
+            "code": "RECEIPT",
+            "passed": true,
+            "detail": "Goods receipt exists"
+          },
+          {
+            "code": "THREE_WAY",
+            "passed": false,
+            "detail": "Exact full invoice / PO / received quantity and price; no partial billing"
+          }
+        ],
+        "exceptions": [
+          "REQUIRED",
+          "LINE_FIELDS",
+          "TOTALS",
+          "TAX_SPLIT",
+          "THREE_WAY"
+        ],
+        "status": "REVIEW",
+        "caseName": "missing lines",
+        "expected": [
+          "REQUIRED",
+          "LINE_FIELDS",
+          "THREE_WAY"
+        ],
+        "qa": "PASS"
+      }
+    ]
+  }
+}

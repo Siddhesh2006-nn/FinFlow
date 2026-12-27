@@ -1,0 +1,40 @@
+
+> finflow-ai@1.0.0 test
+> node --test tests/*.test.js
+
+✔ end to end HTTP intake approval bank audit (52.602116ms)
+✔ clean (3.404906ms)
+✔ invalid GSTIN (0.340675ms)
+✔ bad date (0.173427ms)
+✔ total mismatch (0.147879ms)
+✔ duplicate (0.157934ms)
+✔ unknown vendor (0.154298ms)
+✔ bank changed (0.18924ms)
+✔ PO missing (0.28295ms)
+✔ quantity mismatch (0.41186ms)
+✔ price mismatch (0.703202ms)
+✔ tax split (0.21603ms)
+✔ missing total (0.126578ms)
+✔ low confidence (0.117364ms)
+✔ missing lines (0.095582ms)
+✔ parse exact template (5.122882ms)
+✔ malformed text fails closed (0.487963ms)
+✔ actual PDF parsing (67.65278ms)
+✔ actual PNG OCR (713.922358ms)
+✔ false PDF signatures blocked (1.265015ms)
+✔ duplicate blocked and audit event recorded (2.257555ms)
+✔ exception cannot be approved (1.302991ms)
+✔ approval note and status guard (1.292084ms)
+✔ bank mismatch stays review, then exact match, duplicate ref blocked (1.222872ms)
+✔ ambiguous bank match fails closed (0.099557ms)
+✔ remote decision integrity mismatch fails closed (0.551687ms)
+✔ seed idempotent (1.671136ms)
+✔ different invoice number cannot approve same fully billed PO (1.065709ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 947.893407

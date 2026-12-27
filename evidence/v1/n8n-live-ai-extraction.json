@@ -1,0 +1,52 @@
+{
+  "execution": {
+    "id": "35702",
+    "workflowId": "S0pxxTB9NAeoci26",
+    "mode": "manual",
+    "status": "success",
+    "startedAt": "2026-12-27T12:17:29.857Z",
+    "stoppedAt": "2026-12-27T12:17:32.157Z",
+    "retryOf": null,
+    "retrySuccessId": null,
+    "waitTill": null
+  },
+  "results": {
+    "Parse and gate AI output": [
+      {
+        "invoice": {
+          "invoiceNumber": "INV-1042",
+          "vendorName": "Meridian Industrial",
+          "vendorGstin": "27ABCDE1234F1Z5",
+          "buyerGstin": "27FGHIJ5678K1Z2",
+          "poNumber": "PO-2026-041",
+          "invoiceDate": "2026-12-15",
+          "dueDate": "2027-01-14",
+          "bankLast4": "4821",
+          "subtotal": 25000,
+          "cgst": 2250,
+          "sgst": 2250,
+          "igst": 0,
+          "total": 29500,
+          "lines": [
+            {
+              "sku": "STEEL-A",
+              "quantity": 10,
+              "unitPrice": 2500,
+              "taxRate": 18
+            }
+          ],
+          "confidence": 0.85
+        },
+        "requiresHumanReview": true,
+        "mode": "synthetic QA",
+        "qa": "PASS"
+      }
+    ]
+  },
+  "model": "gemini-3.5-flash-lite",
+  "tokenUsage": {
+    "completionTokens": 256,
+    "promptTokens": 288,
+    "totalTokens": 544
+  }
+}
