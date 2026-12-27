@@ -1,0 +1,15 @@
+INVOICE
+Invoice Number: INV-1042
+Vendor: Meridian Industrial
+Vendor GSTIN: 27ABCDE1234F1Z5
+Buyer GSTIN: 27FGHIJ5678K1Z2
+PO Number: PO-2026-041
+Invoice Date: 2026-12-15
+Due Date: 2027-01-14
+Bank Last4: 4821
+ITEM: STEEL-A | 10 | 2500 | 18
+Subtotal: 25000
+CGST: 2250
+SGST: 2250
+IGST: 0
+Total: 29500
