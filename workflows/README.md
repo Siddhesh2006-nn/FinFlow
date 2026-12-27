@@ -2,7 +2,9 @@
 Three actual sanitized workflow exports. Their node inventories and edges are derived directly from the exported JSON, not fabricated canvas screenshots. All flows remain drafts; import into your own n8n and configure authentication before publishing.
 
 ## FinFlow | 01 | Invoice validation and 3-way match
-[Import JSON](01-invoice-validation.n8n.json)
+[Import JSON](01-invoice-validation.n8n.json) · [Actual original canvas screenshot](../evidence/n8n/01-Invoice-Validation-Canvas.jpg)
+
+![Invoice validation original n8n canvas](../evidence/n8n/01-Invoice-Validation-Canvas.jpg)
 ```mermaid
 flowchart LR
   N0["Run synthetic QA"]
@@ -60,3 +62,5 @@ flowchart LR
 - 01: [14-case validation QA](../evidence/v1/n8n-validation-qa.json) and [webhook test](../evidence/v1/n8n-webhook-test.json).
 - 02: [synthetic AI extraction result](../evidence/v1/n8n-live-ai-extraction.json).
 - 03: [payables aging digest run](../evidence/v2/n8n-aging-digest.json).
+
+The editor for workflows 02 and 03 returned HTTP 502 during the screenshot session; the above workflow maps are generated from the actual JSON exports and the linked receipts are genuine executions. See [capture notes](../evidence/n8n/README.md).
