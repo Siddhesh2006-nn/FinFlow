@@ -12,3 +12,44 @@ const env={FINFLOW_SUPABASE_URL:'https://demo.supabase.co',FINFLOW_SUPABASE_PUBL
 function invoke(handler,req){const output={};const res={setHeader(){},status(n){output.status=n;return this},json(b){output.body=b;return this}};return handler(req,res).then(()=>output)}
 test('hosted extraction rejects unsigned/pending identities before processing',async()=>{let extracted=0;const handler=makeHandler({env,extract:async()=>{extracted++},fetcher:async()=>({ok:true,status:200,json:async()=>({status:'pending'})})});assert.equal((await invoke(handler,{method:'POST',headers:{}})).status,401);assert.equal((await invoke(handler,{method:'POST',headers:{authorization:'Bearer pending','content-type':'application/json'},body:{document:{name:'a.pdf',data:'YWJj'}}})).status,403);assert.equal(extracted,0)});
 test('hosted approved owner route really extracts a PDF using Node service',async()=>{const handler=makeHandler({env,fetcher:async(u,o)=>{assert.match(u,/finflow\/api\/access$/);assert.equal(o.headers.Authorization,'Bearer demo');return {ok:true,status:200,json:async()=>({status:'approved'})}}});const r=await invoke(handler,{method:'POST',headers:{authorization:'Bearer demo','content-type':'application/json'},body:{document:{name:'invoice.pdf',data:file('invoice.pdf').toString('base64')}}});assert.equal(r.status,200);assert.equal(r.body.invoice.total,29500);assert.equal(r.body.requiresHumanReview,true)});
+
+test('actual low-resolution synthetic credit note image preserves identifier, currency, date, item descriptions and credit amounts',async()=>{
+ const r=await extractInvoiceDocument(file('credit-note-synthetic.png'),'credit-note-synthetic.png'),d=r.document;
+ assert.equal(d.type,'credit_note');assert.equal(d.number,'CN-204');assert.equal(d.currency,'USD');assert.equal(d.issueDate,'2026-09-17');assert.equal(d.reference,'482019');
+ assert.equal(d.supplierName,'Harbor Studio');assert.equal(d.customerName,'Riverline Supply');assert.equal(d.lineItems.length,3);
+ assert.deepEqual(d.lineItems.map(l=>[l.quantity,l.unitPrice,l.amount]),[[1,80,80],[1,50,50],[1,45,45]]);
+ assert.deepEqual(d.taxes.map(t=>t.amount),[8.75,3.5]);assert.equal(d.subtotal,175);assert.equal(d.total,187.25);assert.equal(d.creditsUsed,45);assert.equal(d.creditRemaining,142.25);
+ assert.equal(r.postable,false);assert.equal(r.requiresHumanReview,true);
+});
+test('credit memo, debit note, and foreign currency invoice are classified without INR payable posting',()=>{
+ for(const [text,type,currency] of [['Credit Memo\n#CM-25\nCredit Date: 12 Feb 2025\nTotal: USD 100','credit_note','USD'],['Debit Note\n#DN-12\nDebit Date: 12 Feb 2025\nTotal: INR 100','debit_note','INR'],['Invoice No: US-01\nTotal: USD 100','invoice','USD'],['Pro Forma Invoice\nInvoice No: PF-01\nTotal: INR 100','proforma','INR']]){
+  const r=parseInvoiceDocument(text);assert.equal(r.document.type,type);assert.equal(r.document.currency,currency);assert.equal(r.postable,false);
+ }
+ const r=parseInvoiceDocument('Invoice Number: IN-2\nVendor: Test Supplier\nTotal: INR 100');assert.equal(r.postable,true);
+});
+test('source tax amounts are preserved and inconsistent credit arithmetic is flagged rather than repaired',()=>{
+ const r=parseInvoiceDocument('CREDIT NOTE\n#CN-4\nSub Total | 100\nLocal Tax (5%) | 5\nTotal | USD 105\nCredits Used | (-)20\nCredit Remaining | 90');
+ assert.equal(r.document.creditRemaining,90);assert.equal(r.document.creditsUsed,20);assert.ok(r.warnings.some(s=>s.includes('credit total')||s.includes('Credit total')));assert.equal(r.postable,false);
+});
+
+test('Indian tax invoice retains GSTINs, HSN/SAC and UOM, and is eligible for INR validation',()=>{
+ const r=parseInvoiceDocument('TAX INVOICE\nSupplier: Alpha Tools\nSupplier GSTIN: 27ABCDE1234F1Z5\nBuyer GSTIN: 27PQRSX1234F1Z0\nInvoice No: INV-42\nInvoice Date: 05/12/2026\nItem | SKU | HSN/SAC | UOM | Qty | Rate | Tax % | Amount\nSteel | A1 | 7208 | pcs | 2 | 5,000.00 | 18% | 10,000.00\nSubtotal | 10,000.00\nCGST (9%) | 900.00\nSGST (9%) | 900.00\nIGST | 0\nTotal | INR 11,800.00'),d=r.document;
+ assert.equal(d.country,'IN');assert.equal(d.currency,'INR');assert.equal(d.taxRegime,'GST');assert.equal(d.issueDate,'2026-12-05');assert.equal(d.supplierTaxId,'27ABCDE1234F1Z5');assert.equal(d.customerTaxId,'27PQRSX1234F1Z0');assert.equal(d.lineItems[0].hsnSac,'7208');assert.equal(d.lineItems[0].unit,'pcs');assert.equal(d.total,11800);assert.equal(r.postable,true);assert.equal(d.taxes.length,3);
+});
+test('US invoice preserves month-first date, sales tax and USD, without entering INR payables',()=>{
+ const r=parseInvoiceDocument('INVOICE\nInvoice No: US-42\nSupplier: Harbor Studio\nUnited States\nSupplier EIN: 12-3456789\nInvoice Date: 12/05/2026\nDue Date: 01/05/2027\nDescription | Qty | Unit Price | Amount\nConsulting | 2 | 100.00 | 200.00\nSubtotal | 200.00\nState Sales Tax (6%) | 12.00\nTotal | USD 212.00\nAmount Paid | 50.00\nBalance Due | 162.00'),d=r.document;
+ assert.equal(d.country,'US');assert.equal(d.issueDate,'2026-12-05');assert.equal(d.dueDate,'2027-01-05');assert.equal(d.currency,'USD');assert.equal(d.supplierTaxId,'12-3456789');assert.equal(d.total,212);assert.equal(d.amountDue,162);assert.equal(d.amountPaid,50);assert.equal(d.taxes[0].amount,12);assert.equal(r.postable,false);
+});
+test('German VAT invoices support translated headings, decimal comma and thousands separators',()=>{
+ const r=parseInvoiceDocument('Rechnung Nr: DE-42\nDeutschland\nRechnungsdatum: 25.11.2026\nUSt-IdNr: DE123456789\nBezeichnung | Menge | Einzelpreis | Betrag\nBeratung | 1 | 1.234,56 | 1.234,56\nZwischensumme | 1.234,56\nMwSt (19%) | 234,57\nGesamtbetrag | 1.469,13 EUR'),d=r.document;
+ assert.equal(d.country,'DE');assert.equal(d.currency,'EUR');assert.equal(d.taxRegime,'VAT');assert.equal(d.number,'DE-42');assert.equal(d.issueDate,'2026-11-25');assert.equal(d.subtotal,1234.56);assert.equal(d.total,1469.13);assert.equal(d.lineItems[0].amount,1234.56);assert.equal(d.taxes[0].amount,234.57);assert.equal(r.postable,false);
+});
+test('UAE VAT and Canadian GST/HST use source currencies and tax identifiers',()=>{
+ for(const [text,country,currency,regime,taxId] of [['TAX INVOICE\nInvoice No: AE-1\nDubai UAE\nTRN: 100000000000001\nSubtotal | 100\nVAT (5%) | 5\nTotal | AED 105','AE','AED','VAT','100000000000001'],['INVOICE\nInvoice No: CA-1\nCanada\nSupplier tax ID: 123456789RT0001\nSubtotal | 100\nHST (13%) | 13\nTotal | CAD 113','CA','CAD','GST/HST','123456789RT0001']]){
+ const r=parseInvoiceDocument(text),d=r.document;assert.equal(d.country,country);assert.equal(d.currency,currency);assert.equal(d.taxRegime,regime);assert.equal(d.supplierTaxId,taxId);assert.equal(d.taxes.length,1);assert.equal(r.postable,false);
+ }
+});
+test('unknown currency or mixed jurisdictions never silently enter the GST ledger',()=>{
+ const a=parseInvoiceDocument('Invoice No: X-1\nInvoice Date: 05/06/2026\nTotal | $100');assert.equal(a.document.currency,'DOLLAR_UNSPECIFIED');assert.equal(a.document.country,'UNKNOWN');assert.equal(a.document.issueDate,'');assert.equal(a.postable,false);
+ const b=parseInvoiceDocument('Invoice No: X-2\nSupplier: Example US\nUnited States\nShip to India\nTotal | USD 100\nEquivalent EUR 95');assert.equal(b.document.country,'UNKNOWN');assert.equal(b.document.currency,'UNKNOWN');assert.equal(b.postable,false);
+});
