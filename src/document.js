@@ -75,14 +75,25 @@ function pdfLines(items){
 export async function extractInvoiceDocument(buffer,name){
  if(!Buffer.isBuffer(buffer)||!buffer.length||buffer.length>MAX_DOCUMENT_BYTES)fail('Document must be 1 byte–3 MB.');
  const {ext,mime}=fileType(buffer,name);
- let worker,doc,task,pages=[],method;
+ let worker,doc,task,pages=[],layouts=[],method;
  const ocr=async image=>{
   if(!worker){
    const langPath=join(dirname(require.resolve('@tesseract.js-data/eng/package.json')),'4.0.0_best_int');
    worker=await createWorker('eng',1,{langPath,cacheMethod:'none',gzip:true,workerPath:require.resolve('tesseract.js/src/worker-script/node/index.js'),corePath:dirname(require.resolve('tesseract.js-core/package.json'))});
    await worker.setParameters({tessedit_pageseg_mode:PSM.AUTO,preserve_interword_spaces:'1'});
   }
-  const {data}=await worker.recognize(image);return data.text.trim();
+  const {data}=await worker.recognize(image,{},{text:true,tsv:true});
+  // Use OCR word bounding boxes to retain commercial invoice column structure.
+  const blocks=new Map();
+  for(const line of String(data.tsv||'').split('\n')){const p=line.split('\t');if(p[0]!=='5'||!p[11]?.trim())continue;const key=p.slice(1,5).join(':');if(!blocks.has(key))blocks.set(key,[]);blocks.get(key).push({x:Number(p[6]),y:Number(p[7]),w:Number(p[8]),h:Number(p[9]),text:p.slice(11).join('\t').trim()});}
+  // OCR can return the table description and numeric columns as separate blocks.
+  // Recover physical reading order by combining lines on approximately the same baseline.
+  const median=values=>{const a=values.slice().sort((a,b)=>a-b);return a[Math.floor(a.length/2)]||20};
+  const lines=[...blocks.values()].map(words=>({words,baseline:median(words.map(w=>w.y+w.h)),height:median(words.map(w=>w.h))})).sort((a,b)=>a.baseline-b.baseline);
+  const rows=[];
+  for(const line of lines){const candidate=rows.findLast(r=>Math.abs(r.baseline-line.baseline)<=Math.max(8,Math.min(r.height,line.height)*.6));if(candidate){candidate.words.push(...line.words);candidate.baseline=median(candidate.words.map(w=>w.y+w.h));}else rows.push({...line});}
+  const layout=rows.map(({words})=>{words.sort((a,b)=>a.x-b.x);const height=median(words.map(w=>w.h));let out='';for(let i=0;i<words.length;i++){const w=words[i],prev=words[i-1];out+=(i===0?'':w.x-prev.x-prev.w>Math.max(18,height*1.5)?' | ':' ')+w.text;}return out}).join('\n');
+  return {text:data.text.trim(),layout:layout||data.text.trim()};
  };
  try{
   if(ext==='pdf'){
@@ -98,19 +109,22 @@ export async function extractInvoiceDocument(buffer,name){
      const base=page.getViewport({scale:1}),scale=Math.min(2.4,Math.sqrt(MAX_PIXELS/(base.width*base.height)));
      const viewport=page.getViewport({scale}),canvas=createCanvas(Math.ceil(viewport.width),Math.ceil(viewport.height));
      await page.render({canvas,canvasContext:canvas.getContext('2d'),viewport,background:'#ffffff'}).promise;
-     text=await ocr(canvas.toBuffer('image/png'));scans++;
+     const scanned=await ocr(canvas.toBuffer('image/png'));text=scanned.text;layouts.push(scanned.layout);scans++;
     }
-    pages.push(text);page.cleanup();
+    pages.push(text);if(layouts.length<pages.length)layouts.push(text);page.cleanup();
    }
    method=scans===0?'pdf-text':scans===pages.length?'pdf-ocr':'pdf-mixed';
   }else if(mime.startsWith('image/')){
-   if(ext==='bmp'){const width=buffer.readInt32LE(18),height=Math.abs(buffer.readInt32LE(22));if(width<1||height<1||width*height>MAX_PIXELS)fail('Image is too large.');pages=[await ocr(buffer)]}
+   if(ext==='bmp'){const width=buffer.readInt32LE(18),height=Math.abs(buffer.readInt32LE(22));if(width<1||height<1||width*height>MAX_PIXELS)fail('Image is too large.');const scanned=await ocr(buffer);pages=[scanned.text];layouts=[scanned.layout]}
    else{
     const meta=await sharp(buffer,{limitInputPixels:MAX_PIXELS,failOn:'error'}).metadata(),count=ext==='tif'||ext==='tiff'?meta.pages||1:1;
     if(count>MAX_PAGES)fail('Image has more than 12 pages.');
     for(let n=0;n<count;n++){
-     const image=await sharp(buffer,{page:n,limitInputPixels:MAX_PIXELS,failOn:'error'}).rotate().flatten({background:'#ffffff'}).resize({width:2400,height:3200,fit:'inside',withoutEnlargement:true}).grayscale().normalise().png().toBuffer();
-     pages.push(await ocr(image));
+     let pipeline=sharp(buffer,{page:n,limitInputPixels:MAX_PIXELS,failOn:'error'}).rotate().flatten({background:'#ffffff'});
+     // Screenshots and compact invoices need enlargement before OCR to preserve dots and hyphens.
+     if(Math.min(meta.width||0,meta.pageHeight||meta.height||0)<1400)pipeline=pipeline.resize({width:2000,height:3200,fit:'inside'}).sharpen();
+     else pipeline=pipeline.resize({width:2400,height:3200,fit:'inside',withoutEnlargement:true}).grayscale().normalise();
+     const scanned=await ocr(await pipeline.png().toBuffer());pages.push(scanned.text);layouts.push(scanned.layout);
     }
    }
    method='image-ocr';
@@ -119,7 +133,8 @@ export async function extractInvoiceDocument(buffer,name){
   const text=pages.map((p,i)=>pages.length>1?'--- Page / sheet '+(i+1)+' ---\n'+p:p).join('\n\n').trim();
   if(!text||!/[\p{L}\p{N}]/u.test(text))fail('No readable text found. Upload a clearer, unlocked document.');
   if(text.length>MAX_TEXT)fail('Document contains too much text. Split it into smaller invoices.');
-  const parsed=parseInvoiceDocument(text);
+  const layoutText=(layouts.length===pages.length?layouts:pages).join('\n\n');
+  const parsed=parseInvoiceDocument(text,layoutText);
   return {name:name.replace(/[\x00-\x1f]/g,''),method,pageCount:pages.length,text,...parsed,requiresHumanReview:true};
  }finally{if(task)await task.destroy().catch(()=>{});if(worker)await worker.terminate().catch(()=>{})}
 }
