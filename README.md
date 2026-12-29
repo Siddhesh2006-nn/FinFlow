@@ -13,7 +13,7 @@
 - The document register shows **Added to FinFlow (IST)** with server-recorded date/time, plus a separate invoice/document date. Editing a record or attaching an old file never rewrites its creation timestamp.
 - Upload PDF, supported images, DOCX, TXT, CSV or XLSX (up to 3 MiB). Save preserves the original in a private, owner-isolated vault. Open the record to view/download the original; spreadsheet previews show cached cell values, not macros or live formulas. Older records have an **Attach original** action because previous versions did not retain file bytes.
 - **Analytics**: today’s added records, approval/exception queue, overdue approved INR, 7/30-day intake charts, status counts, original-file coverage and currency-separated amounts. Demo invoices are excluded by default; an explicit toggle shows the portfolio fixtures. No cross-currency total is calculated.
-- **Daily owner email**: workflow 04 runs at 20:00 Asia/Kolkata once the owner-generated report key and dedicated Gmail OAuth credential are connected and the workflow is published. See [setup guide](docs/OWNER-DIGEST.md). Recipient settings stay private; no keys, addresses or business records belong in Git.
+- **Daily owner email**: workflow 04 runs at 20:00 Asia/Kolkata once the owner-generated report key and dedicated Gmail SMTP credential are connected and the workflow is published. See [setup guide](docs/OWNER-DIGEST.md). Recipient settings stay private; no keys, addresses or business records belong in Git.
 - [80 automated test results](evidence/v4/test-results.log). The previous screenshots and videos document older releases, not the current dashboard.
 
 ## Business problems and solutions
@@ -69,7 +69,7 @@ The local engine and Edge Function share the validation and workspace business l
 | [01 · Invoice validation and 3-way match](workflows/01-invoice-validation.n8n.json) | 14 synthetic validation scenarios, pinned webhook test |
 | [02 · AI invoice extraction](workflows/02-ai-extraction.n8n.json) | Live synthetic Gemini extraction; human-review policy |
 | [03 · Payables aging and action digest](workflows/03-aging-digest.n8n.json) | Hosted manual QA execution 35747, self-test PASS |
-| [04 · Daily owner email digest](workflows/04-owner-digest.sdk.ts) | Validated n8n workflow, 20:00 IST; dedicated Gmail and report credential required |
+| [04 · Daily owner email digest](workflows/04-owner-digest.sdk.ts) | Validated n8n workflow, 20:00 IST; dedicated SMTP and report credentials required; live delivery test passed |
 
 The first three workflow exports and their Workflow SDK source are included. Workflow 04 is a dedicated draft and must be connected before publishing. The current n8n workflows are drafts. Do not publish unauthenticated endpoints; no real banking or outbound messages were sent. The [evidence directory](evidence/) contains sanitized actual execution receipts, test logs, browser captures and scope notes. [Workflow maps](workflows/README.md) describe the genuine exported nodes; they are not claimed to be n8n canvas screenshots. All three original n8n editor screenshots are available in the [workflow atlas](workflows/README.md). Here is the invoice validation canvas:
 

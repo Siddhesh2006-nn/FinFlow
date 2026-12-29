@@ -36,7 +36,7 @@
         "method": "GET",
         "url": "https://jdmdgsyynoemkhuwxexs.supabase.co/functions/v1/finflow-digest",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpTemplatedCustomAuth",
+        "genericAuthType": "httpBearerAuth",
         "options": {
           "timeout": 15000,
           "redirect": {
@@ -53,25 +53,25 @@
       }
     },
     {
-      "id": "f4ec4ffa-9f24-4590-92c7-354c40b5e446",
-      "name": "Send daily owner email",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.2,
+      "id": "87d1ce07-358e-441f-a32a-72e1d3072909",
+      "name": "Send daily owner email (SMTP)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
       "position": [
-        600,
+        608,
         0
       ],
       "parameters": {
-        "resource": "message",
+        "resource": "email",
         "operation": "send",
-        "authentication": "oAuth2",
-        "sendTo": "={{ $json.to }}",
+        "fromEmail": "FinFlow AI <owner@example.com>",
+        "toEmail": "={{ $json.to }}",
         "subject": "={{ $json.subject }}",
-        "emailType": "html",
-        "message": "={{ $json.html }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
         "options": {
           "appendAttribution": false,
-          "senderName": "FinFlow AI"
+          "allowUnauthorizedCerts": false
         }
       },
       "disabled": true
@@ -93,7 +93,7 @@
       "main": [
         [
           {
-            "node": "Send daily owner email",
+            "node": "Send daily owner email (SMTP)",
             "type": "main",
             "index": 0
           }

@@ -33,3 +33,18 @@ test('blocked clipboard does not falsely claim success or expose key',async()=>{
  const h=harness({clipboardBlocked:true});h.api.renderDigestConfig({connected:true,recipient:''},fakeSecret);
  await h.api.copyDigestKey();assert.deepEqual(h.copies,[]);assert.match(h.els.get('#digestCopyStatus').textContent,/blocked/);assert.equal(h.body.innerHTML.includes(fakeSecret),false);
 });
+
+test('owner digest instructions describe built-in Bearer Auth without a custom secret template',()=>{
+ const h=harness();h.api.renderDigestConfig({connected:true,recipient:''},fakeSecret);
+ assert.match(h.body.innerHTML,/Bearer Auth/);assert.match(h.body.innerHTML,/Bearer Token/);
+ assert.doesNotMatch(h.body.innerHTML,/api_key/);
+});
+test('public workflow export uses SMTP and a placeholder sender, with TLS verification and disabled delivery',()=>{
+ const workflow=JSON.parse(readFileSync('workflows/04-owner-digest.n8n.json','utf8'));
+ const http=workflow.nodes.find(n=>n.type==='n8n-nodes-base.httpRequest');
+ const smtp=workflow.nodes.find(n=>n.type==='n8n-nodes-base.emailSend');
+ assert.equal(http.parameters.genericAuthType,'httpBearerAuth');
+ assert.equal(smtp.parameters.fromEmail,'FinFlow AI <owner@example.com>');
+ assert.equal(smtp.parameters.options.allowUnauthorizedCerts,false);assert.equal(smtp.disabled,true);
+ assert.equal(workflow.active,false);assert.equal(workflow.settings.timezone,'Asia/Kolkata');
+});
