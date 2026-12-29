@@ -14,7 +14,7 @@ window.fetch=async function(url,options={}){
  try {const w=workspace(demo);let out;
  if(url==='/api/state')out={...w.read(),mode:'Offline synthetic sandbox'};
  else if(url==='/api/example')out=w.example();
- else if(url==='/api/extract'){const b=JSON.parse(options.body);if(b.document&&!b.document.name.toLowerCase().endsWith('.txt'))throw Error('Use the hosted Node service for OCR');let text=b.document?new TextDecoder().decode(Uint8Array.from(atob(b.document.data),c=>c.charCodeAt(0))):b.text;if(typeof text!=='string'||!text.trim())throw Error('Invoice text required');out={name:b.document?.name||'Pasted invoice text',method:'text',pageCount:1,text,...parseInvoiceDocument(text),requiresHumanReview:true}}
+ else if(url==='/api/extract'){const b=JSON.parse(options.body);if(b.mode==='bulk'){if(!b.document?.name.toLowerCase().endsWith('.csv'))throw Error('Use hosted FinFlow for Excel imports');out=parseBulkRows(parseCSVRows(new TextDecoder().decode(Uint8Array.from(atob(b.document.data),c=>c.charCodeAt(0)))))}else {if(b.document&&!b.document.name.toLowerCase().endsWith('.txt'))throw Error('Use the hosted Node service for OCR');let text=b.document?new TextDecoder().decode(Uint8Array.from(atob(b.document.data),c=>c.charCodeAt(0))):b.text;if(typeof text!=='string'||!text.trim())throw Error('Invoice text required');out={name:b.document?.name||'Pasted invoice text',method:'text',pageCount:1,text,...parseInvoiceDocument(text),requiresHumanReview:true}}}
  else if(options.method==='POST'){const clone=structuredClone(demo);out=workspace(clone).command(url,JSON.parse(options.body));demo=clone;persist()}
  else throw Error('Unknown endpoint');
  return {ok:true,json:async()=>structuredClone(out)}

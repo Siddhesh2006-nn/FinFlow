@@ -2,19 +2,22 @@
 
 ## Use the feature
 
-Sign in to the approved workspace. Choose **Invoices → New invoice**, select a document (or paste text), then choose **Extract invoice details**. The universal review form adapts to the detected document type, supplier country, currency and tax regime. Correct any detection using the editable identity fields.
+Sign in to the approved workspace. Choose **Home → Add one document** (PDF, photo, Word or text) or **Import many invoices** (CSV / Excel).
 
-- Indian GST: GSTINs, HSN/SAC, units, CGST/SGST/IGST, PO and bank-ending fields.
-- US and Canada: source currency, month-first US dates, sales tax, EIN or GST/HST identifiers.
-- Europe, UK, UAE and other jurisdictions: source VAT/TRN/tax IDs, literal tax labels, decimal-comma quantities and totals when unambiguous.
-- Credit/debit notes, pro forma invoices and receipts: document-specific number/date; credit used and remaining for credit notes.
-- Any format: add or remove line items, taxes and custom source fields; show optional fields, compare raw text, and download JSON or CSV.
+### Individual document
+- Read the document, check the basic fields, and choose **Save document**. All document types and currencies are supported by the saved records library.
+- Open Items, Tax & amounts, Supplier/customer/order, and Notes only as needed. Credit-note amounts remain visible for credit notes. Incomplete documents are saved as drafts rather than discarded.
+- Open the saved record from **All documents** to edit it. Only an Indian INR invoice can use **Save & check for approval**, after checking the original and completing GSTIN, PO, received items, dates and taxes. It enters deterministic validation, not automatic approval.
+- International invoices, credit notes and other documents stay in their original currency and never enter the Indian payable ledger. They can be saved, edited and exported.
 
-All extraction requires review. Unknown jurisdiction, unspecified dollar currency and ambiguous dates are not silently resolved. The jurisdiction is a heuristic inferred from document identifiers and address text; review cross-border invoices carefully. When the original clearly describes a foreign currency or credit/debit document, it cannot be posted to the Indian ledger. Only an Indian INR invoice can use **Save & validate INR invoice**. Ordinary validation, duplicate detection, PO/receipt matching and supplier rules still apply. Unconfirmed Indian invoices stay in the exception queue. All other documents are review/export-only; there is no global payable ledger, currency conversion or foreign statutory validation in this release.
+### Bulk CSV / Excel
+- Download the CSV template. One row = one document. Essential columns: Invoice number, Supplier, Total, Currency. Include Country and Document type if known; optionally include dates (YYYY-MM-DD), PO, tax IDs, item and tax amounts.
+- Upload CSV or a single non-empty .xlsx sheet (maximum 100 invoice rows; 3 MB). Preview and edit basics, deselect rows, and save selected documents. Duplicate and invalid rows are reported individually; successful rows are not re-imported.
+- Earlier FinFlow Field/Value single-document CSV exports are also recognized. Review each resulting record; spreadsheet uploads never automatically send documents for approval.
 
 ## Node service
 
-The hosted same-origin POST /api/extract endpoint verifies the bearer JWT through the existing Supabase access endpoint and denies pending/revoked accounts. No database migration, service-role key, OCR API key or extra server is required. Raw document bytes and OCR text are transient and not persisted by the extraction service. The UI saves only the structured invoice fields using existing authenticated Supabase endpoints. The standalone HTML preview handles text only; use the local or hosted Node workspace for OCR.
+The hosted same-origin POST /api/extract endpoint verifies the bearer JWT through the existing Supabase access endpoint and denies pending/revoked accounts. No database migration, service-role key, OCR API key or extra server is required. Raw document bytes and OCR text are transient and not persisted by the extraction service. The UI saves structured document fields in the authenticated owner workspace using new document-save, bulk-save and submit commands; original files and full OCR text are not stored. The standalone HTML preview handles text only; use the local or hosted Node workspace for OCR.
 
 Supported uploads: searchable and scanned PDF, JPEG, PNG, WebP, TIFF, BMP, first-frame GIF/AVIF, DOCX, XLSX, CSV, TXT. Images and PDFs have bounded pixels, file sizes, and page counts. English OCR recognizes printed text; the parser recognizes selected translated Latin-script headings, but OCR is not multilingual. No guarantee of exact transcription, handwriting recognition, or full field extraction from every layout. Layout heuristics may require corrections, especially unfamiliar tax conventions or multiple invoices in one file. Do not upload sensitive live customer documents to this synthetic portfolio workspace. Financial validation is scoped to INR and Indian GST, not international tax rules.
 

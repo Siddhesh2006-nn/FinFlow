@@ -78,7 +78,7 @@ npm test
 npm start
 ```
 
-Open http://127.0.0.1:4173. Select **New invoice → Upload document (or Load sample invoice) → Extract invoice details → Review extracted fields → Save & validate INR invoice**. Confirm fields against the original, approve with a note, select **Reconciliation → Load matching example → Run matching** and inspect Audit trail. The 13 starting records and all invoice documents are fictional.
+Open http://127.0.0.1:4173. Select **Home → Add one document → Read document → Check & save document → Save document**. Open any saved INR invoice later and choose **Save & check for approval** after verifying its full details. Confirm fields against the original, approve with a note, select **Reconciliation → Load matching example → Run matching** and inspect Audit trail. The 13 starting records and all invoice documents are fictional.
 
 For VS Code, open the cloned folder or `FinFlow.code-workspace`. See the preconfigured launch profile and tasks in `.vscode/`.
 
@@ -87,13 +87,23 @@ npm run preview  # standalone synthetic HTML; no credentials
 npm run verify   # tests + preview build
 ```
 
+## Quick start — simplified workflow
+
+1. **Add one document**: PDF, image, Word or text; alternatively enter details manually.
+2. **Check & save**: only essential fields appear first; open Items, Tax & amounts, or Supplier, customer & purchase order if needed. Save is available for every currency. Incomplete documents are saved as drafts.
+3. **Import many invoices**: download the CSV template, fill one invoice per row, upload CSV or Excel (.xlsx), inspect the preview, and save selected rows. A bulk import creates separate document records, not approved invoices.
+4. **All documents**: search by document number or supplier, reopen and edit saved records. For Indian INR invoices, complete all fields, verify the original, and use **Save & check for approval**. Failed checks appear under Fix issues; otherwise review under Approve invoices.
+5. **Match payments**: upload bank CSV or paste records; only exact matches against approved invoices are reconciled. More tools & settings contains suppliers/orders/receipts, reports, policies and activity.
+
+The existing n8n workflow contracts are unchanged. The new document register and spreadsheet parser are application-side, before the deterministic approval workflow. No automated payments. Existing Supabase owner isolation and access approvals remain in place; document records are stored in the owner's workspace JSON, without storing original file bytes.
+
 ## Document extraction (hosted and local)
 
 - **PDF:** built-in text extraction plus page-by-page OCR for scanned or mixed PDFs.
 - **Images:** PNG, JPEG, WebP, TIFF (including multiple pages), BMP, GIF (first frame), and AVIF.
 - **Office and text:** DOCX, XLSX, CSV and TXT; extraction operates on document text/cells, not Office macros or external links.
 - Maximum **3 MiB** per file and **12 PDF/TIFF pages or workbook sheets** (bounded compute and platform upload limits). English OCR; password-protected files, unreadable handwriting, damaged files and unsupported formats are rejected or require manual correction.
-- Universal document review detects document type, jurisdiction, source currency, localized dates/numbers, parties, identifiers, PO/reference, line items, taxes, discounts, charges and credit/balance fields. The form adapts to India GSTIN/HSN, US sales tax, EU/UK/UAE VAT, Canadian GST/HST and other tax labels; add/edit arbitrary line items, tax entries and custom fields, reveal optional fields, and export JSON or CSV. Only reviewed Indian INR invoices enter the existing GST validation/approval ledger. Other documents are export-only; no FX conversion or international statutory validation. Uncertain values stay editable and must be verified.
+- Universal document review detects document type, jurisdiction, source currency, localized dates/numbers, parties, identifiers, PO/reference, line items, taxes, discounts, charges and credit/balance fields. The form adapts to India GSTIN/HSN, US sales tax, EU/UK/UAE VAT, Canadian GST/HST and other tax labels; add/edit arbitrary line items, tax entries and custom fields, reveal optional fields, and export JSON or CSV. Only reviewed Indian INR invoices enter the existing GST validation/approval ledger. Other documents can now be saved, reopened, edited and exported from All documents; no FX conversion or international statutory validation. Uncertain values stay editable and must be verified.
 - Hosted `POST /api/extract` is a Node.js Vercel Function, checks the same verified, approved Supabase identity, and does not persist the uploaded original. Only confirmed or review-queued structured fields are saved via the existing workspace API. OCR runs in the service, not via an external OCR provider.
 - [Document processing guide](docs/DOCUMENT-EXTRACTION.md) · [Regression report](evidence/v3/document-extraction-tests.log)
 
@@ -138,7 +148,7 @@ FinFlow/
 
 ## Verification and limits
 
-- **65 local tests passing**, including digital PDF, real PNG/JPEG OCR, scanned/multipage PDF, DOCX/XLSX, actual synthetic credit-note image, US/Indian/German/UAE/Canadian invoice cases, ambiguous currency safeguards and hosted access checks with simulated Auth responses.
+- **73 local tests passing**, including digital PDF, real PNG/JPEG OCR, scanned/multipage PDF, DOCX/XLSX, actual synthetic credit-note image, US/Indian/German/UAE/Canadian invoice cases, ambiguous currency safeguards and hosted access checks with simulated Auth responses.
 - Actual PDF, scanned PDF and PNG/JPEG OCR, API lifecycle, batch matching, corrections, reference locks and restart persistence tested.
 - Actual browser walkthrough of invoice intake, approval, bank matching and audit trail passed.
 - Dedicated Supabase project migration, Edge Function v2 deployment, owner configuration and database access checks verified. Unknown/unverified users denied; public browser roles cannot access approval tables or RPCs.

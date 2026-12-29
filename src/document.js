@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { createWorker, PSM } from 'tesseract.js';
 import { unzipSync } from 'fflate';
 import { XMLParser } from 'fast-xml-parser';
-import { parseInvoiceDocument } from './invoice-parser.js';
+import { parseInvoiceDocument,parseCSVRows,parseBulkRows } from './invoice-parser.js';
 
 const require=createRequire(import.meta.url);
 export const MAX_DOCUMENT_BYTES=3*1024*1024;
@@ -61,11 +61,17 @@ function officeText(buffer,ext){
  const shared=asArray(read('xl/sharedStrings.xml')?.sst?.si).map(allText);
  const paths=Object.keys(files).filter(n=>/worksheets\//.test(n)).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
  if(!paths.length||paths.length>MAX_PAGES)fail('Spreadsheet must contain 1–12 readable sheets.');
- return {pages:paths.map(n=>asArray(read(n)?.worksheet?.sheetData?.row).map(r=>asArray(r.c).map(cell=>{
-  if(cell['@_t']==='s')return shared[Number(cell.v)]??'';
-  if(cell['@_t']==='inlineStr')return allText(cell.is);
-  return cell.v??'';
- }).join(' | ')).join('\n')),method:'xlsx-text'};
+ const sheets=paths.map(n=>asArray(read(n)?.worksheet?.sheetData?.row).map(r=>{
+  const out=[];let col=0;
+  for(const cell of asArray(r.c)){
+   const addr=String(cell['@_r']||'').match(/^[A-Z]+/i)?.[0];if(addr){let idx=0;for(const c of addr.toUpperCase())idx=idx*26+c.charCodeAt(0)-64;col=idx-1;}
+   if(col>=100)fail('Spreadsheet has more than 100 columns.');
+   while(out.length<col)out.push('');
+   const v=cell['@_t']==='s'?shared[Number(cell.v)]??'':cell['@_t']==='inlineStr'?allText(cell.is):cell.v??'';
+   out[col++]=String(v);
+  }return out;
+ }).filter(r=>r.some(x=>x.trim())));
+ return {pages:sheets.map(rows=>rows.map(r=>r.join(' | ')).join('\n')),method:'xlsx-text',sheets};
 }
 function pdfLines(items){
  const rows=[];
@@ -137,4 +143,13 @@ export async function extractInvoiceDocument(buffer,name){
   const parsed=parseInvoiceDocument(text,layoutText);
   return {name:name.replace(/[\x00-\x1f]/g,''),method,pageCount:pages.length,text,...parsed,requiresHumanReview:true};
  }finally{if(task)await task.destroy().catch(()=>{});if(worker)await worker.terminate().catch(()=>{})}
+}
+
+export function extractBulkDocuments(buffer,name){
+ if(!Buffer.isBuffer(buffer)||!buffer.length||buffer.length>MAX_DOCUMENT_BYTES)fail('Document must be 1 byte–3 MB.');
+ const {ext}=fileType(buffer,name);if(!['csv','xlsx'].includes(ext))fail('Bulk import supports CSV and Excel .xlsx files.');
+ if(ext==='csv')return parseBulkRows(parseCSVRows(new TextDecoder('utf-8',{fatal:true}).decode(buffer)));
+ const {sheets}=officeText(buffer,'xlsx');const nonempty=sheets.filter(r=>r.length);
+ if(nonempty.length!==1)fail('Use one non-empty worksheet per bulk import.');
+ return parseBulkRows(nonempty[0],{excel:true});
 }

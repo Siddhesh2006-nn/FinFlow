@@ -1,6 +1,6 @@
 import {assess,bankMatch,parseText} from './core.js';
 import {base,context,textInvoice} from '../fixtures/data.js';
-export const newWorkspace = () => ({invoices:[],audit:[],master:structuredClone(context),settings:{company:'Northstar Manufacturing',paused:false,reviewThreshold:0,reminderDays:7},bankRuns:[],seq:0,auditSeq:0,revisionSeq:0});
+export const newWorkspace = () => ({invoices:[],documents:[],documentSeq:0,audit:[],master:structuredClone(context),settings:{company:'Northstar Manufacturing',paused:false,reviewThreshold:0,reminderDays:7},bankRuns:[],seq:0,auditSeq:0,revisionSeq:0});
 const clean=v=>String(v??'').trim(), norm=v=>clean(v).toUpperCase().replace(/\s+/g,'');
 const must=(p,msg)=>{if(!p)throw Error(msg)};
 const tim=()=>new Date().toISOString();
@@ -8,6 +8,7 @@ const gst=v=>/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v);
 const strNote=v=>{const n=clean(v);must(n.length>0,'A reason is required');return n.slice(0,500)};
 const locked=r=>['APPROVED','RECONCILED'].includes(r.status);
 export function workspace(s) {
+  s.documents??=[];s.documentSeq??=Math.max(0,...s.documents.map(r=>r.id||0));
   const audit=(id,event,actor,note)=>s.audit.unshift({id:++s.auditSeq,invoice_id:id,event,actor,note,at:tim()});
   const master=(except)=>({...s.master,existingKeys:s.invoices.filter(r=>r.id!==except).map(r=>r.invoice_key)});
   const row=id=>{const r=s.invoices.find(r=>r.id===id);must(r,'Invoice not found');return r};
@@ -65,7 +66,58 @@ export function workspace(s) {
     return {asOf,approved:total(approved),pending:total(pending),exceptions:total(exceptions),paid:total(paid),overdue:total(approved.filter(r=>due(r)<0)),aging,actions,counts:{approved:approved.length,pending:pending.length,exceptions:exceptions.length,paid:paid.length}}
   }
   function example(){const po=s.master.purchaseOrders.find(p=>!s.invoices.some(r=>r.details.invoice.poNumber===p.number)&&p.vendorGstin===base.vendorGstin&&JSON.stringify(p.lines)===JSON.stringify(base.lines));return {text:textInvoice({...base,poNumber:po?.number||base.poNumber,invoiceNumber:'INV-NEW-'+Date.now().toString().slice(-8)})}}
+  // Save source-currency records separately from the INR approval ledger.
+  // No attachment bytes, raw OCR text or unreviewed batch is treated as payable.
+  const docTypes=['invoice','credit_note','debit_note','proforma','receipt','unknown'];
+  const docString=(v,max=500)=>{must(v==null||typeof v==='string','Invalid document text');const t=clean(v);must(t.length<=max,'Document field is too long');return t};
+  const docAmount=v=>{must(v==null||(typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e12),'Invalid document amount');return v??null};
+  const docTextFields=['number','country','currency','taxRegime','issueDate','dueDate','reference','poNumber','supplierName','supplierAddress','supplierTaxId','customerName','customerAddress','customerTaxId','bankLast4','paymentTerms','notes','terms'];
+  const docAmounts=['subtotal','discount','shipping','total','amountPaid','amountDue','creditsUsed','creditRemaining'];
+  const docList=(v,max,fn)=>{must(v==null||Array.isArray(v)&&v.length<=max,'Too many document entries');return (v||[]).map(x=>{must(x&&typeof x==='object'&&!Array.isArray(x),'Invalid document entry');return fn(x)})};
+  function normalizedDocument(d){
+    must(d&&typeof d==='object'&&!Array.isArray(d),'Document details required');
+    const x={type:docTypes.includes(d.type)?d.type:'unknown'};
+    for(const k of docTextFields)x[k]=docString(d[k],['notes','terms','supplierAddress','customerAddress'].includes(k)?3000:500);
+    x.country=x.country.toUpperCase();x.currency=x.currency.toUpperCase();
+    for(const k of docAmounts)x[k]=docAmount(d[k]);
+    x.lineItems=docList(d.lineItems,100,l=>({...Object.fromEntries(['name','sku','description','hsnSac','unit'].map(k=>[k,docString(l[k],1000)])),...Object.fromEntries(['quantity','unitPrice','discount','amount','taxRate'].map(k=>[k,docAmount(l[k])]))}));
+    x.taxes=docList(d.taxes,50,t=>({name:docString(t.name),amount:docAmount(t.amount),rate:docAmount(t.rate)}));
+    x.customFields=docList(d.customFields,50,t=>({name:docString(t.name),value:docString(t.value,1000)}));
+    must(JSON.stringify(x).length<=60000,'Document exceeds saved detail limit');
+    return x;
+  }
+  const docIssues=d=>[!d.number&&'Document number',!d.supplierName&&'Supplier name',(!/^[A-Z]{3}$/.test(d.currency))&&'Currency',d.total===null&&'Total amount',d.type==='unknown'&&'Document type'].filter(Boolean);
+  const docKey=d=>d.number&&d.supplierName&&/^[A-Z]{3}$/.test(d.currency)?[d.type,norm(d.number),norm(d.supplierName),d.currency].join('|'):null;
+  function saveDocument(b){
+    const d=normalizedDocument(b.document),edit=b.id!==undefined&&b.id!==null;
+    let r=edit?s.documents.find(x=>x.id===b.id):null;
+    if(edit){must(r,'Saved document not found');must(!r.invoiceId,'Document already sent to the invoice workflow; correct the linked invoice instead')}
+    else must(!s.settings.paused,'Intake is paused');
+    const key=docKey(d);must(!key||!s.documents.some(x=>x.id!==r?.id&&docKey(x.document)===key),'This document is already saved. Open it in All documents.');
+    const issues=docIssues(d);
+    if(!r){must(s.documents.length<500,'Document library limit reached (500 records)');r={id:++s.documentSeq,created_at:tim(),source:docString(b.source,240),invoiceId:null};s.documents.unshift(r)}
+    Object.assign(r,{document:d,issues,status:issues.length?'DRAFT':'SAVED',updated_at:tim()});
+    audit(null,edit?'DOCUMENT_UPDATED':'DOCUMENT_SAVED','workspace owner',(d.number||'Untitled document')+' • '+(d.supplierName||'Unknown supplier'));
+    return {id:r.id,status:r.status,issues};
+  }
+  function bulkDocuments(b){
+    must(!s.settings.paused,'Intake is paused');must(Array.isArray(b.items)&&b.items.length>=1&&b.items.length<=100,'Choose 1–100 document rows');
+    const results=b.items.map((item,i)=>{try{must(item&&typeof item==='object','Invalid row');const d=normalizedDocument(item.document),issues=docIssues(d);must(!issues.length,'Missing: '+issues.join(', '));return {row:i+1,ok:true,...saveDocument({document:d,source:b.source})}}catch(err){return {row:i+1,ok:false,error:String(err.message)}}});
+    return {saved:results.filter(r=>r.ok).length,failed:results.filter(r=>!r.ok).length,results};
+  }
+  function submitDocument(id,b){
+    const r=s.documents.find(x=>x.id===id);must(r,'Saved document not found');must(!r.invoiceId,'This document has already been submitted');const d=r.document;
+    must(d.type==='invoice'&&d.country==='IN'&&d.currency==='INR','Only Indian INR invoices can enter automated approval');
+    must(b.verified===true,'Confirm that the original invoice details are correct');must(!docIssues(d).length,'Complete the basic document details before submitting');
+    const tax=k=>{const a=d.taxes.filter(t=>norm(t.name)===k);return a.length&&a.every(t=>t.amount!==null)?a.reduce((v,t)=>v+t.amount,0):null};
+    const res=intake({invoiceNumber:d.number,vendorName:d.supplierName,vendorGstin:d.supplierTaxId,buyerGstin:d.customerTaxId,poNumber:d.poNumber,invoiceDate:d.issueDate,dueDate:d.dueDate,bankLast4:d.bankLast4,subtotal:d.subtotal,total:d.total,cgst:tax('CGST'),sgst:tax('SGST'),igst:tax('IGST'),lines:d.lineItems.map(l=>({sku:l.sku||l.name,quantity:l.quantity,unitPrice:l.unitPrice,taxRate:l.taxRate})),confidence:1});
+    if(res.status==='DUPLICATE_BLOCKED')throw Error('This invoice already exists in the approval ledger');
+    r.invoiceId=res.id;r.status='SUBMITTED';r.updated_at=tim();return {id:r.id,invoiceId:res.id,status:res.status};
+  }
   function command(path,b){
+    if(path==='/api/documents/save')return saveDocument(b);
+    if(path==='/api/documents/bulk')return bulkDocuments(b);
+    const docMatch=path.match(/^\/api\/documents\/(\d+)\/submit$/);if(docMatch)return submitDocument(+docMatch[1],b);
     if(path==='/api/intake'){must(!b.document||b.document.mime==='text/plain','PDF and image OCR require the local Node server');return intake(b.invoice||parseText(b.document?atob(b.document.data):b.text))}
     let m=path.match(/^\/api\/invoices\/(\d+)\/(decision|revise)$/);if(m)return m[2]==='decision'?decision(+m[1],b.action,b.note):revise(+m[1],b.invoice,b.note);
     if(path==='/api/reconcile')return reconcile(b);

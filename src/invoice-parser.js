@@ -160,3 +160,50 @@ function structuredDocument(raw,layout,base){
  if(title==='credit_note'&&total!==null&&creditsUsed!==null&&creditRemaining!==null&&!equal(total-creditsUsed,creditRemaining))warnings.push('Credit total minus credits used differs from remaining credit.');
  return {document,postable:title==='invoice'&&currency==='INR'&&(country==='IN'||country==='UNKNOWN'),warnings};
 }
+
+// Bulk import deliberately treats spreadsheets as records, never as one OCR invoice.
+export function parseCSVRows(text){
+ const s=String(text).replace(/^\uFEFF/,''),rows=[];let row=[],cell='',quoted=false,closed=false;
+ const add=()=>{row.push(cell);cell='';closed=false};
+ const finish=()=>{add();if(row.some(x=>x.trim()))rows.push(row);row=[];if(rows.length>102)throw Error('Use at most 100 invoice rows per upload')};
+ for(let i=0;i<s.length;i++){const c=s[i];if(quoted){if(c==='"'){if(s[i+1]==='"'){cell+='"';i++}else{quoted=false;closed=true}}else cell+=c}
+ else if(c===',' ){add()}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;finish()}
+ else if(c==='"'&&!cell&&!closed){quoted=true}else{if(closed&&c.trim())throw Error('Invalid CSV quoting');cell+=c}
+ if(cell.length>6000||row.length>100)throw Error('Spreadsheet cell or column limit exceeded')}
+ if(quoted)throw Error('Invalid CSV: missing closing quote');if(row.length||cell)finish();return rows;
+}
+export function parseBulkRows(rows,{excel=false}={}){
+ const key=v=>String(v??'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'');
+ const aliases={number:['documentnumber','invoicenumber','invoiceno','invoice','number','creditnotenumber'],supplierName:['suppliername','supplier','vendorname','vendor','seller'],customerName:['customer','customername','buyer','client'],type:['documenttype','type'],country:['country','suppliercountry','suppliercountryjurisdiction','jurisdiction'],currency:['currency','currencyisocode','isocurrency'],issueDate:['issuedate','invoicedate','creditdate','date'],dueDate:['duedate','due'],subtotal:['subtotal','taxableamount','netamount'],total:['total','grandtotal','invoicetotal','amount','totalamount','amountinr'],poNumber:['purchaseorder','ponumber','po'],reference:['reference','referencenumber'],supplierTaxId:['suppliertaxid','suppliergstin','vendorgstin','vatnumber','trn','gstin'],customerTaxId:['customertaxid','buyergstin','customergstin'],bankLast4:['banklast4','bankaccountlastfour','banklastfour'],taxRegime:['taxregime'],amountPaid:['amountpaid'],amountDue:['amountdue','balancedue'],discount:['discount'],shipping:['shipping','shippingfreight','freight'],creditsUsed:['creditsused'],creditRemaining:['creditremaining'],paymentTerms:['paymentterms'],supplierAddress:['supplieraddress'],customerAddress:['customeraddress'],notes:['notes'],terms:['termsconditions','terms'],cgst:['cgst'],sgst:['sgst'],igst:['igst'],taxAmount:['tax','taxamount','vat','salestax','gst'],taxRate:['taxrate','taxratepercent','gstpercent','taxpercent'],item:['item','itemservice','description'],sku:['sku','skuitemcode','itemcode'],quantity:['qty','quantity'],unitPrice:['unitprice','rate'],lineAmount:['lineamount']};
+ const resolve=v=>Object.keys(aliases).find(k=>aliases[k].includes(key(v)));
+ const types={invoice:'invoice',taxinvoice:'invoice',commercialinvoice:'invoice',creditnote:'credit_note',creditmemo:'credit_note',debitnote:'debit_note',proforma:'proforma',proformainvoice:'proforma',receipt:'receipt',unknown:'unknown',unclassifieddocument:'unknown'};
+ const countries={india:'IN',unitedstates:'US',usa:'US',us:'US',unitedkingdom:'GB',uk:'GB',germany:'DE',france:'FR',canada:'CA',australia:'AU',unitedarabemirates:'AE',uae:'AE',singapore:'SG',japan:'JP'};
+ const currency=v=>String(v??'').trim().toUpperCase().replace(/^₹$/,'INR').replace(/^€$/,'EUR').replace(/^£$/,'GBP');
+ const date=v=>{const t=String(v??'').trim();if(excel&&/^\d{5}(?:\.0+)?$/.test(t)){const n=Number(t);if(n>=61&&n<=100000)return new Date(Date.UTC(1899,11,30)+n*86400000).toISOString().slice(0,10)}return /^\d{4}-\d{2}-\d{2}$/.test(t)&&!isNaN(Date.parse(t))&&new Date(t).toISOString().slice(0,10)===t?t:''};
+ const toDoc=(o,defaultType='invoice')=>{
+   const d={type:types[key(o.type)]||(!o.type?defaultType:'unknown'),country:countries[key(o.country)]||String(o.country||'UNKNOWN').toUpperCase(),currency:currency(o.currency)||'UNKNOWN',lineItems:[],taxes:[],customFields:[]};
+   for(const k of ['number','supplierName','customerName','supplierTaxId','customerTaxId','supplierAddress','customerAddress','poNumber','reference','bankLast4','paymentTerms','taxRegime','notes','terms'])d[k]=String(o[k]??'').trim();
+   for(const k of ['issueDate','dueDate'])d[k]=date(o[k]);
+   for(const k of ['subtotal','total','amountPaid','amountDue','discount','shipping','creditsUsed','creditRemaining'])d[k]=number(o[k]);
+   for(const k of ['cgst','sgst','igst','taxAmount'])if(o[k]!==undefined&&String(o[k]).trim()!=='')d.taxes.push({name:k==='taxAmount'?'Tax':k.toUpperCase(),rate:k==='taxAmount'?number(String(o.taxRate??'').replace(/%$/g,'')):null,amount:number(o[k])});
+   if(o.item||o.sku)d.lineItems.push({name:String(o.item||o.sku),sku:String(o.sku||''),quantity:number(o.quantity),unitPrice:number(o.unitPrice),amount:number(o.lineAmount),taxRate:number(String(o.taxRate??'').replace(/%$/g,''))});
+   return d;
+ };
+ if(!rows.length)throw Error('Spreadsheet is empty');
+ // Older FinFlow single-document field/value exports can be recovered without pretending that they are invoice rows.
+ if(key(rows[0][0])==='field'&&key(rows[0][1])==='value'){
+   const o={};let section='fields',headers=[],lines=[],taxes=[],custom=[];
+   for(const row of rows.slice(1)){const k=key(row[0]);if(k==='itemservice'||k==='item'){section='lines';headers=row.map(key);continue}if(k==='tax'&&key(row[1])==='rate'){section='taxes';continue}if(k==='additionalfield'){section='custom';continue}
+     if(section==='fields'){const f=resolve(row[0]);if(f)o[f]=row[1]}
+     else if(section==='lines'){const m=Object.fromEntries(headers.map((h,i)=>[h,row[i]]));if(row[0])lines.push({name:String(row[0]),sku:String(m.skuitemcode||m.sku||''),description:String(m.description||''),hsnSac:String(m.hsnsac||''),unit:String(m.unitofmeasure||''),quantity:number(m.quantity),unitPrice:number(m.unitprice),discount:number(m.linediscount),amount:number(m.lineamount),taxRate:number(String(m.taxrate??'').replace(/%$/g,''))})}
+     else if(section==='taxes'&&row[0])taxes.push({name:String(row[0]),rate:number(row[1]),amount:number(row[2])});
+     else if(section==='custom'&&row[0])custom.push({name:String(row[0]),value:String(row[1]||'')});
+   }
+   const d=toDoc(o,'unknown');if(lines.length)d.lineItems=lines;if(taxes.length)d.taxes=taxes;d.customFields=custom;return {records:[{row:1,document:d}],warnings:['Imported a FinFlow single-document export. Review details before saving.']};
+ }
+ const h=rows[0].map(resolve);if(!h.includes('number')||!h.includes('supplierName')||!h.includes('total'))throw Error('Use the bulk template: Invoice number, Supplier, Total, Currency. Each row is one document.');
+ const recognized=h.filter(Boolean);if(new Set(recognized).size!==recognized.length)throw Error('Duplicate spreadsheet columns. Keep only one column for each field.');
+ if(rows.length<2||rows.length>101)throw Error('Include 1–100 invoice rows after the header.');
+ const records=rows.slice(1).map((row,i)=>({row:i+2,document:toDoc(Object.fromEntries(h.flatMap((k,j)=>k?[[k,row[j]??'']]:[])))}));
+ return {records,warnings:['Imported records are saved for review, never automatically approved. Missing dates must be entered as YYYY-MM-DD.']};
+}

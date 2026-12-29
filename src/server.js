@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {openStore,seed} from './store.js';
 import {parseText} from './core.js';
 import {extractDocument} from './extract.js';
-import {decodeDocument,extractInvoiceDocument} from './document.js';
+import {decodeDocument,extractInvoiceDocument,extractBulkDocuments} from './document.js';
 import {parseInvoiceDocument} from './invoice-parser.js';
 import {base,textInvoice} from '../fixtures/data.js';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..');
@@ -28,7 +28,7 @@ export function createServer({dbPath=join(root,'runtime','finflow.sqlite'),seedD
  if(req.headers.origin&&!['http://127.0.0.1:'+req.socket.localPort,'http://localhost:'+req.socket.localPort].includes(req.headers.origin))return json(res,403,{error:'Cross-origin write denied'});
  if(!(req.headers['content-type']||'').startsWith('application/json'))return json(res,415,{error:'JSON required'});
  const b=await body(req);
- if(path==='/api/extract'){if(b.document){const {buffer,name}=decodeDocument(b.document);return json(res,200,await extractInvoiceDocument(buffer,name))}if(typeof b.text==='string'&&b.text.trim()&&b.text.length<=80000)return json(res,200,{name:'Pasted invoice text',method:'text',pageCount:1,text:b.text,...parseInvoiceDocument(b.text),requiresHumanReview:true});throw Error('Select a document or paste invoice text')}
+ if(path==='/api/extract'){if(b.document){const {buffer,name}=decodeDocument(b.document);return json(res,200,b.mode==='bulk'?extractBulkDocuments(buffer,name):await extractInvoiceDocument(buffer,name))}if(typeof b.text==='string'&&b.text.trim()&&b.text.length<=80000)return json(res,200,{name:'Pasted invoice text',method:'text',pageCount:1,text:b.text,...parseInvoiceDocument(b.text),requiresHumanReview:true});throw Error('Select a document or paste invoice text')}
  if(path==='/api/intake'){let invoice=b.invoice,method='structured';if(b.document){const doc=extractDocument(Buffer.from(b.document.data,'base64'),b.document.mime);invoice=await parseCandidate(doc.text);method=doc.method}else if(typeof b.text==='string'){invoice=await parseCandidate(b.text);method='text template'}if(!invoice||typeof invoice!=='object')throw Error('Invoice or document required');const decision=await evaluate(invoice);return json(res,200,{...store.intake(invoice,decision),method})}
  const m=path.match(/^\/api\/invoices\/(\d+)\/decision$/);
  if(m)return json(res,200,store.decision(Number(m[1]),b.action,b.note));
