@@ -2,9 +2,17 @@
 
 **From invoice intake to verified reconciliation.** A business automation engineering portfolio project using n8n, deterministic financial validation, AI extraction, Supabase and a responsive finance dashboard.
 
-[Live Vercel dashboard](https://finflow-ten-jade.vercel.app/) · [Watch the updated proof walkthrough](evidence/v3/FinFlow-v3-Deployment-Proof.mp4) · [Original dashboard walkthrough](evidence/v2/FinFlow-v2-Proof-Walkthrough.mp4) · [Explore the n8n workflows](workflows/README.md) · [Run locally](#run-the-demo) · [Deployment & authentication](docs/DEPLOYMENT.md)
+[Live Vercel dashboard](https://finflow-ten-jade.vercel.app/) · [Watch the latest 77-second project demo](evidence/v5/FinFlow-AI-Demo.mp4) · [Original dashboard walkthrough](evidence/v2/FinFlow-v2-Proof-Walkthrough.mp4) · [Explore the n8n workflows](workflows/README.md) · [Run locally](#run-the-demo) · [Deployment & authentication](docs/DEPLOYMENT.md)
 
-![FinFlow AI dashboard with synthetic invoice data](evidence/v2/screenshots/FinFlow-v2-overview.jpg)
+## Demo video
+
+[![Watch the FinFlow AI demo video](evidence/v5/FinFlow-demo-cover.jpg)](evidence/v5/FinFlow-AI-Demo.mp4)
+
+[Play or download the MP4](evidence/v5/FinFlow-AI-Demo.mp4) · [Download directly](https://raw.githubusercontent.com/Siddhesh2006-nn/FinFlow/main/evidence/v5/FinFlow-AI-Demo.mp4)
+
+The 77-second, silent, captioned proof walkthrough includes genuine synthetic dashboard captures from earlier releases, all four original n8n editor screenshots, and the latest test and published SMTP workflow evidence. It is a screenshot-based walkthrough, not a continuous live screen recording.
+
+![FinFlow AI dashboard with synthetic invoice data (v2)](evidence/v2/screenshots/FinFlow-v2-overview.jpg)
 
 > This is a working synthetic-data portfolio prototype. It does not initiate real bank payments or file tax returns. Use synthetic documents until your organization has validated security, retention and the finance process.
 
@@ -13,8 +21,8 @@
 - The document register shows **Added to FinFlow (IST)** with server-recorded date/time, plus a separate invoice/document date. Editing a record or attaching an old file never rewrites its creation timestamp.
 - Upload PDF, supported images, DOCX, TXT, CSV or XLSX (up to 3 MiB). Save preserves the original in a private, owner-isolated vault. Open the record to view/download the original; spreadsheet previews show cached cell values, not macros or live formulas. Older records have an **Attach original** action because previous versions did not retain file bytes.
 - **Analytics**: today’s added records, approval/exception queue, overdue approved INR, 7/30-day intake charts, status counts, original-file coverage and currency-separated amounts. Demo invoices are excluded by default; an explicit toggle shows the portfolio fixtures. No cross-currency total is calculated.
-- **Daily owner email**: workflow 04 runs at 20:00 Asia/Kolkata once the owner-generated report key and dedicated Gmail SMTP credential are connected and the workflow is published. See [setup guide](docs/OWNER-DIGEST.md). Recipient settings stay private; no keys, addresses or business records belong in Git.
-- [80 automated test results](evidence/v4/test-results.log). The previous screenshots and videos document older releases, not the current dashboard.
+- **Daily owner email**: the deployed workflow 04 is published, configured for 20:00 Asia/Kolkata using a scoped report key and dedicated Gmail SMTP credential; Gmail accepted a manual test message. Automatic scheduled delivery and inbox receipt have not yet been independently verified. See [setup guide](docs/OWNER-DIGEST.md). Recipient settings stay private; no keys, addresses or business records belong in Git.
+- [85 automated tests passed, zero failed](evidence/v5/test-results.log) (29 December 2026). Older screenshots document the prior dashboard releases; the new workflow 04 screenshot is from the published SMTP automation.
 
 ## Business problems and solutions
 
@@ -36,7 +44,7 @@
 
 ![Audit trail for a synthetic browser walkthrough](evidence/v2/screenshots/FinFlow-v2-audit.jpg)
 
-These are genuine browser captures from the synthetic v2 lifecycle test. Both proof videos are screenshot-based walkthroughs, not continuous real-time recordings. The v3 video includes the actual production login screen and a genuine n8n editor canvas.
+These are genuine browser captures from the synthetic v2 lifecycle test. The proof videos are screenshot-based walkthroughs, not continuous real-time recordings. The v3 video includes the actual production login screen and a genuine n8n editor canvas.
 
 ## Architecture
 
@@ -71,11 +79,13 @@ The local engine and Edge Function share the validation and workspace business l
 | [03 · Payables aging and action digest](workflows/03-aging-digest.n8n.json) | Hosted manual QA execution 35747, self-test PASS |
 | [04 · Daily owner email digest](workflows/04-owner-digest.sdk.ts) | Validated n8n workflow, 20:00 IST; dedicated SMTP and report credentials required; live delivery test passed |
 
-The first three workflow exports and their Workflow SDK source are included. Workflow 04 is a dedicated draft and must be connected before publishing. The current n8n workflows are drafts. Do not publish unauthenticated endpoints; no real banking or outbound messages were sent. The [evidence directory](evidence/) contains sanitized actual execution receipts, test logs, browser captures and scope notes. [Workflow maps](workflows/README.md) describe the genuine exported nodes; they are not claimed to be n8n canvas screenshots. All three original n8n editor screenshots are available in the [workflow atlas](workflows/README.md). Here is the invoice validation canvas:
+All four sanitized workflow exports and their Workflow SDK source are included. The first three workflows are tested drafts; workflow 04 is published in the project instance, and Gmail accepted its manual test message. The portable SMTP export remains inactive with delivery disabled until the importer configures their own credentials and recipient. No real bank payments were initiated. Do not publish unauthenticated endpoints. The [evidence directory](evidence/) contains sanitized actual execution receipts, test logs, browser captures and scope notes. [Workflow maps](workflows/README.md) describe the genuine exported nodes; they are not claimed to be n8n canvas screenshots. All four original n8n editor screenshots are available in the [workflow atlas](workflows/README.md). Here is the invoice validation canvas:
 
 ![Original n8n invoice validation workflow](evidence/n8n/01-Invoice-Validation-Canvas.jpg)
 
-**More genuine n8n editor captures:** [02 — AI invoice extraction](evidence/n8n/02-AI-Invoice-Extraction-Canvas.jpg) · [03 — Payables aging and action digest](evidence/n8n/03-Payables-Aging-Digest-Canvas.jpg) · [Canvas capture notes](evidence/n8n/README.md).
+**More genuine n8n editor captures:** [02 — AI invoice extraction](evidence/n8n/02-AI-Invoice-Extraction-Canvas.jpg) · [03 — Payables aging and action digest](evidence/n8n/03-Payables-Aging-Digest-Canvas.jpg) · [04 — Published daily SMTP owner digest](evidence/n8n/04-Daily-Owner-Digest-Canvas.jpg) · [Canvas capture notes](evidence/n8n/README.md).
+
+![Original published SMTP daily digest workflow](evidence/n8n/04-Daily-Owner-Digest-Canvas.jpg)
 
 ## Run the demo
 
@@ -159,7 +169,7 @@ FinFlow/
 
 ## Verification and limits
 
-- **73 local tests passing**, including digital PDF, real PNG/JPEG OCR, scanned/multipage PDF, DOCX/XLSX, actual synthetic credit-note image, US/Indian/German/UAE/Canadian invoice cases, ambiguous currency safeguards and hosted access checks with simulated Auth responses.
+- **85 local tests passing**, including digital PDF, real PNG/JPEG OCR, scanned/multipage PDF, DOCX/XLSX, actual synthetic credit-note image, US/Indian/German/UAE/Canadian invoice cases, ambiguous currency safeguards and hosted access checks with simulated Auth responses.
 - Actual PDF, scanned PDF and PNG/JPEG OCR, API lifecycle, batch matching, corrections, reference locks and restart persistence tested.
 - Actual browser walkthrough of invoice intake, approval, bank matching and audit trail passed.
 - Dedicated Supabase project migration, Edge Function v2 deployment, owner configuration and database access checks verified. Unknown/unverified users denied; public browser roles cannot access approval tables or RPCs.
