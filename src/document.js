@@ -153,3 +153,11 @@ export function extractBulkDocuments(buffer,name){
  if(nonempty.length!==1)fail('Use one non-empty worksheet per bulk import.');
  return parseBulkRows(nonempty[0],{excel:true});
 }
+
+// Exact stored spreadsheet values (cached values for formulas); bounded, non-executing preview.
+export function previewSpreadsheet(buffer,name){
+ if(!Buffer.isBuffer(buffer)||!buffer.length||buffer.length>MAX_DOCUMENT_BYTES)fail('Document must be 1 byte–3 MB.');
+ const {ext}=fileType(buffer,name);if(!['csv','xlsx'].includes(ext))fail('Bulk import supports CSV and Excel .xlsx files.');
+ const sheets=ext==='csv'?[parseCSVRows(new TextDecoder('utf-8',{fatal:true}).decode(buffer))]:officeText(buffer,'xlsx').sheets;
+ return {sheets:sheets.map((rows,i)=>({name:'Sheet '+(i+1),rowCount:rows.length,rows:rows.slice(0,101).map(r=>r.slice(0,30).map(c=>String(c).slice(0,300))),truncated:rows.length>101||rows.some(r=>r.length>30||r.some(c=>String(c).length>300))}))};
+}

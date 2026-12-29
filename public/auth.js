@@ -17,11 +17,12 @@ async function authPost(path,payload,token){return parse(await transport(config.
 async function getToken(force=false){if(!session)throw error('Sign in required',401);if(!force&&session.expires_at>Date.now()/1000+45)return session.access_token;
  if(!refreshJob){const old=session;refreshJob=authPost('token?grant_type=refresh_token',{refresh_token:old.refresh_token}).then(data=>{if(session!==old)throw error('Session changed',401);save(normalize(data));return session.access_token}).catch(err=>{if(session===old)lockSession('Your session expired. Please sign in again.');throw err}).finally(()=>refreshJob=null)}
  return refreshJob}
-async function request(path,body){
+async function request(path,body,binary=false){
  const epoch=accessEpoch;
  async function send(token){return transport(path==='/api/extract'?path:config.url+'/functions/v1/finflow'+path,{method:body===undefined?'GET':'POST',headers:{apikey:config.key,Authorization:'Bearer '+token,...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})})}
  let response=await send(await getToken());if(response.status===401)response=await send(await getToken(true));
  if(epoch!==accessEpoch)throw error('Access changed',403);
+ if(binary&&response.ok)return response.blob();
  let data;try{data=await response.json()}catch{data={error:'Unexpected API response'}}
  if(response.status===401){lockSession('Your session expired. Sign in again.');throw error('Sign in required',401)}
  if(response.status===403&&data.access){access=data.access;showAccess();throw error('Workspace access not approved',403)}
@@ -31,7 +32,7 @@ function gate(html){if(unlocked)document.dispatchEvent(new Event('finflow:locked
 const brand='<div class="auth-brand"><span class="logo"><i></i><i></i><i></i></span><span>finflow<span class="brand-ai">.ai</span></span></div>';
 function login(message=''){signup=false;renderLogin(message)}
 function renderLogin(message=''){
- gate(brand+'<p class="eyebrow">FINANCE WORKSPACE</p><h1>'+(signup?'Request your account':'Welcome back')+'</h1><p class="auth-copy">'+(signup?'Verify your email and request approval from the workspace owner.':'Sign in with your verified account. Access is granted by the workspace owner.')+'</p><form id="authForm"><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@company.com"></label><label>Password<div class="secret-field"><input name="password" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" minlength="'+(signup?12:1)+'" required placeholder="'+(signup?'At least 12 characters':'Your password')+'"><button type="button" data-auth="show" aria-label="Show password">Show</button></div></label>'+(signup?'<label>Confirm password<input type="password" name="repeat" autocomplete="new-password" minlength="12" required></label>':'')+'<button class="primary auth-main" type="submit">'+(signup?'Create account':'Sign in')+'</button></form><p class="auth-status" role="status" aria-live="polite">'+esc(message)+'</p><button class="auth-switch" data-auth="toggle">'+(signup?'Already registered? Sign in':'New to FinFlow? Create account')+'</button><div class="auth-foot">Verified identities · Owner approval · Isolated records</div>');
+ gate(brand+'<p class="eyebrow">FINANCE WORKSPACE</p><h1>'+(signup?'Request your account':'Welcome back')+'</h1><p class="auth-copy">'+(signup?'Verify your email and request approval from the workspace owner.':'Sign in with your verified account. Access is granted by the workspace owner.')+'</p><form id="authForm"><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="Enter your email address"></label><label>Password<div class="secret-field"><input name="password" type="password" autocomplete="'+(signup?'new-password':'current-password')+'" minlength="'+(signup?12:1)+'" required placeholder="'+(signup?'At least 12 characters':'Your password')+'"><button type="button" data-auth="show" aria-label="Show password">Show</button></div></label>'+(signup?'<label>Confirm password<input type="password" name="repeat" autocomplete="new-password" minlength="12" required></label>':'')+'<button class="primary auth-main" type="submit">'+(signup?'Create account':'Sign in')+'</button></form><p class="auth-status" role="status" aria-live="polite">'+esc(message)+'</p><button class="auth-switch" data-auth="toggle">'+(signup?'Already registered? Sign in':'New to FinFlow? Create account')+'</button><div class="auth-foot">Verified identities · Owner approval · Isolated records</div>');
 }
 function showAccess(){
  accessEpoch++;
@@ -91,5 +92,5 @@ async function renderAdmin(target){
   };
  }catch(e){target.textContent=e.message}
 }
-window.FinFlowAuth={enabled,start,request,renderAdmin,logout,getAccess:()=>access};
+window.FinFlowAuth={enabled,start,request,download:path=>request(path,undefined,true),renderAdmin,logout,getAccess:()=>access};
 })();

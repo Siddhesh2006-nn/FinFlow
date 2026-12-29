@@ -1,0 +1,114 @@
+{
+  "name": "FinFlow | 04 | Daily owner email digest",
+  "nodes": [
+    {
+      "id": "d3ff3505-0d19-49dc-9608-496ab0e2f6bd",
+      "name": "Daily at 8 PM IST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 20,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "33fa4400-8013-4645-97f3-29d6c5143bdc",
+      "name": "Read owner finance summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://jdmdgsyynoemkhuwxexs.supabase.co/functions/v1/finflow-digest",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpTemplatedCustomAuth",
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "f4ec4ffa-9f24-4590-92c7-354c40b5e446",
+      "name": "Send daily owner email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "authentication": "oAuth2",
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "FinFlow AI"
+        }
+      },
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Daily at 8 PM IST": {
+      "main": [
+        [
+          {
+            "node": "Read owner finance summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read owner finance summary": {
+      "main": [
+        [
+          {
+            "node": "Send daily owner email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "timezone": "Asia/Kolkata",
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "executionTimeout": 60
+  },
+  "active": false
+}

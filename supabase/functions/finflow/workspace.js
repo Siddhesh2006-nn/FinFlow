@@ -1,5 +1,7 @@
 import {assess,bankMatch,parseText} from './core.js';
 import {base,context,textInvoice} from './data.js';
+import {fileTarget} from './attachments.js';
+import {summarizeWorkspace} from './report.js';
 export const newWorkspace = () => ({invoices:[],documents:[],documentSeq:0,audit:[],master:structuredClone(context),settings:{company:'Northstar Manufacturing',paused:false,reviewThreshold:0,reminderDays:7},bankRuns:[],seq:0,auditSeq:0,revisionSeq:0});
 const clean=v=>String(v??'').trim(), norm=v=>clean(v).toUpperCase().replace(/\s+/g,'');
 const must=(p,msg)=>{if(!p)throw Error(msg)};
@@ -67,7 +69,7 @@ export function workspace(s) {
   }
   function example(){const po=s.master.purchaseOrders.find(p=>!s.invoices.some(r=>r.details.invoice.poNumber===p.number)&&p.vendorGstin===base.vendorGstin&&JSON.stringify(p.lines)===JSON.stringify(base.lines));return {text:textInvoice({...base,poNumber:po?.number||base.poNumber,invoiceNumber:'INV-NEW-'+Date.now().toString().slice(-8)})}}
   // Save source-currency records separately from the INR approval ledger.
-  // No attachment bytes, raw OCR text or unreviewed batch is treated as payable.
+  // Original file bytes live outside workspace JSON; attachments are server-validated metadata.
   const docTypes=['invoice','credit_note','debit_note','proforma','receipt','unknown'];
   const docString=(v,max=500)=>{must(v==null||typeof v==='string','Invalid document text');const t=clean(v);must(t.length<=max,'Document field is too long');return t};
   const docAmount=v=>{must(v==null||(typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e12),'Invalid document amount');return v??null};
@@ -95,14 +97,15 @@ export function workspace(s) {
     else must(!s.settings.paused,'Intake is paused');
     const key=docKey(d);must(!key||!s.documents.some(x=>x.id!==r?.id&&docKey(x.document)===key),'This document is already saved. Open it in All documents.');
     const issues=docIssues(d);
+    must(!b.attachment||!r?.attachment,'An original file is already attached');
     if(!r){must(s.documents.length<500,'Document library limit reached (500 records)');r={id:++s.documentSeq,created_at:tim(),source:docString(b.source,240),invoiceId:null};s.documents.unshift(r)}
-    Object.assign(r,{document:d,issues,status:issues.length?'DRAFT':'SAVED',updated_at:tim()});
+    Object.assign(r,{...(b.attachment?{attachment:b.attachment}:{}),document:d,issues,status:issues.length?'DRAFT':'SAVED',updated_at:tim()});
     audit(null,edit?'DOCUMENT_UPDATED':'DOCUMENT_SAVED','workspace owner',(d.number||'Untitled document')+' • '+(d.supplierName||'Unknown supplier'));
     return {id:r.id,status:r.status,issues};
   }
   function bulkDocuments(b){
     must(!s.settings.paused,'Intake is paused');must(Array.isArray(b.items)&&b.items.length>=1&&b.items.length<=100,'Choose 1–100 document rows');
-    const results=b.items.map((item,i)=>{try{must(item&&typeof item==='object','Invalid row');const d=normalizedDocument(item.document),issues=docIssues(d);must(!issues.length,'Missing: '+issues.join(', '));return {row:i+1,ok:true,...saveDocument({document:d,source:b.source})}}catch(err){return {row:i+1,ok:false,error:String(err.message)}}});
+    const results=b.items.map((item,i)=>{try{must(item&&typeof item==='object','Invalid row');const d=normalizedDocument(item.document),issues=docIssues(d);must(!issues.length,'Missing: '+issues.join(', '));return {row:i+1,ok:true,...saveDocument({document:d,source:b.source,attachment:b.attachment})}}catch(err){return {row:i+1,ok:false,error:String(err.message)}}});
     return {saved:results.filter(r=>r.ok).length,failed:results.filter(r=>!r.ok).length,results};
   }
   function submitDocument(id,b){
@@ -115,6 +118,7 @@ export function workspace(s) {
     r.invoiceId=res.id;r.status='SUBMITTED';r.updated_at=tim();return {id:r.id,invoiceId:res.id,status:res.status};
   }
   function command(path,b){
+    const target=fileTarget(s,path);if(target){must(b.attachment,'Choose the original file');must(!target.attachment,'An original file is already attached');target.attachment=b.attachment;audit(null,'ORIGINAL_ATTACHED','workspace owner',b.attachment.name);return {id:target.id,attachment:target.attachment}}
     if(path==='/api/documents/save')return saveDocument(b);
     if(path==='/api/documents/bulk')return bulkDocuments(b);
     const docMatch=path.match(/^\/api\/documents\/(\d+)\/submit$/);if(docMatch)return submitDocument(+docMatch[1],b);
@@ -128,7 +132,7 @@ export function workspace(s) {
     if(path==='/api/master/receipt')return saveReceipt(b);
     throw Error('Unknown command');
   }
-  return {intake,decision,revise,reconcile,batch,settings,saveVendor,savePO,saveReceipt,digest,example,command,master,rows:()=>s.invoices,audit:()=>s.audit,read:()=>({...s,master:master(),digest:digest()})}
+  return {intake,decision,revise,reconcile,batch,settings,saveVendor,savePO,saveReceipt,digest,example,command,master,rows:()=>s.invoices,audit:()=>s.audit,read:()=>({...s,master:master(),digest:digest(),analytics:summarizeWorkspace(s),analyticsLive:summarizeWorkspace(s,{excludeDemo:true})})}
 }
 export function toInput(inv){return {...inv,...Object.fromEntries(['subtotal','cgst','sgst','igst','total'].map(k=>[k,inv[k]===null?null:inv[k]/100])),lines:inv.lines.map(l=>({...l,unitPrice:l.unitPrice===null?null:l.unitPrice/100}))}}
 export function seedDemo(s){

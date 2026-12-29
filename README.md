@@ -6,7 +6,15 @@
 
 ![FinFlow AI dashboard with synthetic invoice data](evidence/v2/screenshots/FinFlow-v2-overview.jpg)
 
-> This is a working synthetic-data portfolio prototype. It does not initiate real bank payments, file tax returns or store actual customer records.
+> This is a working synthetic-data portfolio prototype. It does not initiate real bank payments or file tax returns. Use synthetic documents until your organization has validated security, retention and the finance process.
+
+## Latest release — original documents and analytics
+
+- The document register shows **Added to FinFlow (IST)** with server-recorded date/time, plus a separate invoice/document date. Editing a record or attaching an old file never rewrites its creation timestamp.
+- Upload PDF, supported images, DOCX, TXT, CSV or XLSX (up to 3 MiB). Save preserves the original in a private, owner-isolated vault. Open the record to view/download the original; spreadsheet previews show cached cell values, not macros or live formulas. Older records have an **Attach original** action because previous versions did not retain file bytes.
+- **Analytics**: today’s added records, approval/exception queue, overdue approved INR, 7/30-day intake charts, status counts, original-file coverage and currency-separated amounts. Demo invoices are excluded by default; an explicit toggle shows the portfolio fixtures. No cross-currency total is calculated.
+- **Daily owner email**: workflow 04 runs at 20:00 Asia/Kolkata once the owner-generated report key and dedicated Gmail OAuth credential are connected and the workflow is published. See [setup guide](docs/OWNER-DIGEST.md). Recipient settings stay private; no keys, addresses or business records belong in Git.
+- [80 automated test results](evidence/v4/test-results.log). The previous screenshots and videos document older releases, not the current dashboard.
 
 ## Business problems and solutions
 
@@ -19,6 +27,8 @@
 | Bank matching backlog | Batch CSV, unique bank reference, exact approved invoice matching |
 | Overdue payables | Aging buckets, follow-up list and n8n action digest |
 | Lack of accountability | Policy controls, audit exports, approved-access gate and per-user workspaces |
+| Lost originals and unclear dates | Private original-file storage, added timestamp in IST and separate printed invoice date |
+| Limited reporting | Analytics and a dedicated daily HTML email workflow (credential setup required) |
 
 | Validation workbench | Bank reconciliation |
 | --- | --- |
@@ -59,8 +69,9 @@ The local engine and Edge Function share the validation and workspace business l
 | [01 · Invoice validation and 3-way match](workflows/01-invoice-validation.n8n.json) | 14 synthetic validation scenarios, pinned webhook test |
 | [02 · AI invoice extraction](workflows/02-ai-extraction.n8n.json) | Live synthetic Gemini extraction; human-review policy |
 | [03 · Payables aging and action digest](workflows/03-aging-digest.n8n.json) | Hosted manual QA execution 35747, self-test PASS |
+| [04 · Daily owner email digest](workflows/04-owner-digest.sdk.ts) | Validated n8n workflow, 20:00 IST; dedicated Gmail and report credential required |
 
-All three workflow exports and their Workflow SDK source are included. The current n8n workflows are drafts. Do not publish unauthenticated endpoints; no real banking or outbound messages were sent. The [evidence directory](evidence/) contains sanitized actual execution receipts, test logs, browser captures and scope notes. [Workflow maps](workflows/README.md) describe the genuine exported nodes; they are not claimed to be n8n canvas screenshots. All three original n8n editor screenshots are available in the [workflow atlas](workflows/README.md). Here is the invoice validation canvas:
+The first three workflow exports and their Workflow SDK source are included. Workflow 04 is a dedicated draft and must be connected before publishing. The current n8n workflows are drafts. Do not publish unauthenticated endpoints; no real banking or outbound messages were sent. The [evidence directory](evidence/) contains sanitized actual execution receipts, test logs, browser captures and scope notes. [Workflow maps](workflows/README.md) describe the genuine exported nodes; they are not claimed to be n8n canvas screenshots. All three original n8n editor screenshots are available in the [workflow atlas](workflows/README.md). Here is the invoice validation canvas:
 
 ![Original n8n invoice validation workflow](evidence/n8n/01-Invoice-Validation-Canvas.jpg)
 
@@ -95,7 +106,7 @@ npm run verify   # tests + preview build
 4. **All documents**: search by document number or supplier, reopen and edit saved records. For Indian INR invoices, complete all fields, verify the original, and use **Save & check for approval**. Failed checks appear under Fix issues; otherwise review under Approve invoices.
 5. **Match payments**: upload bank CSV or paste records; only exact matches against approved invoices are reconciled. More tools & settings contains suppliers/orders/receipts, reports, policies and activity.
 
-The existing n8n workflow contracts are unchanged. The new document register and spreadsheet parser are application-side, before the deterministic approval workflow. No automated payments. Existing Supabase owner isolation and access approvals remain in place; document records are stored in the owner's workspace JSON, without storing original file bytes.
+The existing n8n workflow contracts are unchanged. The new document register and spreadsheet parser are application-side, before the deterministic approval workflow. No automated payments. Existing Supabase owner isolation and access approvals remain in place; document records are stored in the owner's workspace JSON; original bytes are stored separately in the private Supabase Storage bucket and retrieved only through the approved owner API.
 
 ## Document extraction (hosted and local)
 
@@ -104,7 +115,7 @@ The existing n8n workflow contracts are unchanged. The new document register and
 - **Office and text:** DOCX, XLSX, CSV and TXT; extraction operates on document text/cells, not Office macros or external links.
 - Maximum **3 MiB** per file and **12 PDF/TIFF pages or workbook sheets** (bounded compute and platform upload limits). English OCR; password-protected files, unreadable handwriting, damaged files and unsupported formats are rejected or require manual correction.
 - Universal document review detects document type, jurisdiction, source currency, localized dates/numbers, parties, identifiers, PO/reference, line items, taxes, discounts, charges and credit/balance fields. The form adapts to India GSTIN/HSN, US sales tax, EU/UK/UAE VAT, Canadian GST/HST and other tax labels; add/edit arbitrary line items, tax entries and custom fields, reveal optional fields, and export JSON or CSV. Only reviewed Indian INR invoices enter the existing GST validation/approval ledger. Other documents can now be saved, reopened, edited and exported from All documents; no FX conversion or international statutory validation. Uncertain values stay editable and must be verified.
-- Hosted `POST /api/extract` is a Node.js Vercel Function, checks the same verified, approved Supabase identity, and does not persist the uploaded original. Only confirmed or review-queued structured fields are saved via the existing workspace API. OCR runs in the service, not via an external OCR provider.
+- Hosted `POST /api/extract` is a Node.js Vercel Function, checks the same verified, approved Supabase identity, and does not persist the upload during extraction. When the user chooses Save, the existing workspace API securely retains the original byte-for-byte and stores its record metadata. OCR runs in the service, not via an external OCR provider.
 - [Document processing guide](docs/DOCUMENT-EXTRACTION.md) · [Regression report](evidence/v3/document-extraction-tests.log)
 
 ## Hosted access and Vercel

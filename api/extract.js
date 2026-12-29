@@ -1,4 +1,4 @@
-import {decodeDocument,extractInvoiceDocument,extractBulkDocuments} from '../src/document.js';
+import {decodeDocument,extractInvoiceDocument,extractBulkDocuments,previewSpreadsheet} from '../src/document.js';
 import {parseInvoiceDocument} from '../src/invoice-parser.js';
 const MAX_JSON=4_300_000;
 export function makeHandler({fetcher=globalThis.fetch,extract=extractInvoiceDocument,env=process.env}={}){
@@ -21,7 +21,7 @@ export function makeHandler({fetcher=globalThis.fetch,extract=extractInvoiceDocu
    if(Buffer.isBuffer(body)||typeof body==='string'){if(body.length>MAX_JSON)return reply(413,{error:'File exceeds 3 MB.'});body=JSON.parse(body.toString())}
    else if(body===undefined){let size=0;const parts=[];for await(const chunk of req){size+=chunk.length;if(size>MAX_JSON)return reply(413,{error:'File exceeds 3 MB.'});parts.push(chunk)}body=JSON.parse(Buffer.concat(parts).toString('utf8'))}
    if(!body||typeof body!=='object')return reply(400,{error:'Invoice document or text required.'});
-   if(body.document){const {buffer,name}=decodeDocument(body.document);return reply(200,body.mode==='bulk'?extractBulkDocuments(buffer,name):await extract(buffer,name))}
+   if(body.document){const {buffer,name}=decodeDocument(body.document);return reply(200,body.mode==='preview'?previewSpreadsheet(buffer,name):body.mode==='bulk'?extractBulkDocuments(buffer,name):await extract(buffer,name))}
    if(typeof body.text==='string'&&body.text.trim()&&body.text.length<=80000)return reply(200,{name:'Pasted invoice text',method:'text',pageCount:1,text:body.text,...parseInvoiceDocument(body.text),requiresHumanReview:true});
    return reply(400,{error:'Select an invoice document or paste invoice text (up to 80,000 characters).'});
   }catch(e){

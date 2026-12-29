@@ -70,3 +70,14 @@ flowchart LR
 - 03: [payables aging digest run](../evidence/v2/n8n-aging-digest.json).
 
 All three screenshots above are genuine n8n editor captures. The supplementary workflow maps are generated from the actual JSON exports, and the linked receipts document genuine executions. See [capture notes](../evidence/n8n/README.md).
+
+## FinFlow | 04 | Daily owner email digest
+[Workflow SDK](04-owner-digest.sdk.ts) · [Credential setup and testing](../docs/OWNER-DIGEST.md)
+
+```mermaid
+flowchart LR
+  T["Every day · 20:00 IST"] --> R["Read owner finance summary"]
+  R --> G["Send HTML email via dedicated Gmail"]
+```
+
+A validated n8n draft, with the Gmail node disabled until its dedicated account is authorized. The protected summary endpoint returns only an aggregate report with the owner-configured recipient. No service-role key or original invoice files are shared with n8n.
